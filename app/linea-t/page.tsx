@@ -1,0 +1,24 @@
+import type { Metadata } from "next";
+import { getLine, site } from "@/content/site";
+import { LinePage } from "@/components/LinePage";
+
+const line = getLine("Línea T");
+
+export const metadata: Metadata = {
+  title: line.name,
+  description: line.intro,
+  alternates: { canonical: line.href },
+  openGraph: {
+    type: "website",
+    locale: "es_AR",
+    siteName: site.name,
+    title: `${line.name} — ${site.name}`,
+    description: line.intro,
+    url: line.href,
+    images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: site.name }],
+  },
+};
+
+export default function LineaTPage() {
+  return <LinePage name={line.name} />;
+}

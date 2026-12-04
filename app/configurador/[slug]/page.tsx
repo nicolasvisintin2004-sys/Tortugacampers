@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { availableModels, getModel, site } from "@/content/site";
+import { configurableModels as availableModels, getModel, isConfigurable, site } from "@/content/site";
 import { Configurator } from "@/components/configurator/Configurator";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -45,11 +45,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function ConfiguratorPage({ params }: Props) {
   const { slug } = await params;
   const model = getModel(slug);
-  if (!model || model.status === "proximamente") notFound();
+  if (!model || !isConfigurable(model)) notFound();
 
   return (
-    <Suspense fallback={<div className="min-h-screen bg-hormigon" />}>
-      <Configurator model={model} />
-    </Suspense>
+    <div data-negro className="contents">
+      <Suspense fallback={<div className="min-h-screen bg-amarillo" />}>
+        <Configurator model={model} />
+      </Suspense>
+    </div>
   );
 }

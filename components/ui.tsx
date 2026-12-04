@@ -74,7 +74,7 @@ export function PriceFrom({
 }) {
   return (
     <p className={cx("flex flex-wrap items-center gap-x-2.5 gap-y-1", className)}>
-      <span className={cx("label", tone === "dark" ? "text-casco" : "text-acero")}>Desde</span>
+      <span className={cx("label", tone === "dark" ? "text-plata" : "text-acero")}>Desde</span>
       {price ? (
         <>
           <span className="nums font-display text-[1.75rem] font-bold leading-none tracking-wide">
@@ -106,7 +106,7 @@ export function Photo({
   children?: ReactNode;
 }) {
   return (
-    <div className={cx("relative overflow-hidden bg-grafito", chamfer && "chamfer-lg", className)}>
+    <div className={cx("relative overflow-hidden bg-pizarra", chamfer && "chamfer-lg", className)}>
       <Image
         src={image.src}
         alt={image.alt}
@@ -154,7 +154,7 @@ export function SectionHead({
   return (
     <div className={cx("max-w-3xl", className)}>
       {eyebrow && (
-        <p className={cx("label mb-4", tone === "dark" ? "text-casco" : "text-acero")}>{eyebrow}</p>
+        <p className={cx("label mb-4", tone === "dark" ? "text-plata" : "text-acero")}>{eyebrow}</p>
       )}
       <h2 id={id} className="display text-[clamp(3.25rem,14.5vw,6rem)]">
         {title}
@@ -170,6 +170,31 @@ export function SectionHead({
         </div>
       )}
     </div>
+  );
+}
+
+/** Cabecera de las páginas internas: etiqueta, título grande y bajada. */
+export function PageHead({
+  eyebrow,
+  title,
+  children,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  children?: ReactNode;
+}) {
+  return (
+    <section className="bg-grafito text-white">
+      <div className="wrap pb-6 pt-8 lg:pb-7 lg:pt-10">
+        {eyebrow && <p className="label text-plata">{eyebrow}</p>}
+        <h1 className="display mt-4 text-[clamp(3.5rem,15vw,8rem)]">{title}</h1>
+        {children && (
+          <div className="mt-5 max-w-2xl text-[1.0625rem] leading-relaxed text-white/75 lg:text-lg">
+            {children}
+          </div>
+        )}
+      </div>
+    </section>
   );
 }
 

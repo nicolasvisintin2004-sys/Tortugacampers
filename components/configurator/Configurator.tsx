@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { m } from "framer-motion";
 import {
-  availableModels,
+  configurableModels as availableModels,
   cabinLabels,
   examplePricing,
   optionsNote,
@@ -264,15 +264,15 @@ export function Configurator({ model }: { model: Model }) {
   return (
     <>
     {printUrl && <QuotePrint model={model} state={state} contact={contact} shareUrl={printUrl} />}
-    <div className="bg-hormigon text-asfalto print:hidden">
+    <div className="bg-amarillo text-asfalto print:hidden">
       <p className="sr-only" aria-live="polite">
         Total estimado: {formatPrice(total)}
       </p>
 
       {/* Encabezado + pasos */}
-      <div className="bg-asfalto text-white">
-        <div className="wrap pb-5 pt-7 lg:pb-8 lg:pt-12">
-          <p className="label text-casco">Configurador</p>
+      <div>
+        <div className="wrap pb-2 pt-8 lg:pb-4 lg:pt-14">
+          <p className="label text-asfalto/80">Configurador</p>
           <h1 className="display mt-3 text-[clamp(3rem,13vw,5.5rem)]">Armá tu {model.name}</h1>
 
           <nav aria-label="Pasos del configurador" className="mt-6 lg:mt-9">
@@ -290,10 +290,10 @@ export function Configurator({ model }: { model: Model }) {
                       className={cx(
                         "block w-full border-t-[3px] pb-1 pt-2 text-left transition-colors",
                         current
-                          ? "border-amarillo text-amarillo"
+                          ? "border-asfalto text-asfalto"
                           : done
-                            ? "border-white text-white"
-                            : "border-white/25 text-white/60 hover:text-white",
+                            ? "border-asfalto/55 text-asfalto/75 hover:text-asfalto"
+                            : "border-asfalto/20 text-asfalto/55 hover:text-asfalto",
                       )}
                     >
                       <span className="nums font-display text-xl font-bold leading-none">{n}</span>
@@ -343,8 +343,8 @@ export function Configurator({ model }: { model: Model }) {
                       <label
                         key={mod.slug}
                         className={cx(
-                          "focus-ring-within grid cursor-pointer grid-cols-[5.5rem_1fr_auto] items-center gap-4 border-2 bg-white p-3 transition-colors lg:grid-cols-[7rem_1fr_auto] lg:gap-6 lg:p-4",
-                          active ? "border-asfalto" : "border-transparent hover:border-niebla",
+                          "focus-ring-within grid cursor-pointer grid-cols-[5.5rem_1fr_auto] items-center gap-4 rounded-lg border-2 p-3 transition-colors lg:grid-cols-[7rem_1fr_auto] lg:gap-6 lg:p-4",
+                          active ? "border-asfalto bg-asfalto/[0.09]" : "border-asfalto/25 hover:border-asfalto",
                         )}
                       >
                         <input
@@ -354,7 +354,7 @@ export function Configurator({ model }: { model: Model }) {
                           checked={active}
                           onChange={() => switchModel(mod.slug)}
                         />
-                        <span className="relative block aspect-[4/5] overflow-hidden bg-grafito">
+                        <span className="relative block aspect-[4/5] overflow-hidden rounded bg-grafito">
                           {mod.hero ? (
                             <Image
                               src={mod.hero.src}
@@ -370,12 +370,12 @@ export function Configurator({ model }: { model: Model }) {
                         </span>
                         <span className="min-w-0">
                           <span className="display block text-[2.25rem] lg:text-[2.75rem]">{mod.name}</span>
-                          <span className="mt-1 block text-sm leading-snug text-acero">
+                          <span className="mt-1 block text-sm leading-snug text-asfalto/75">
                             <WithPending text={mod.forWho} />
                           </span>
                           <span className="nums mt-2 flex flex-wrap items-center gap-2 font-semibold">
                             {mod.price ? `Desde ${formatPrice(mod.price.amount)}` : <Pending />}
-                            {mod.price?.status === "ejemplo" && <ExampleTag tone="light" short />}
+                            {mod.price?.status === "ejemplo" && <ExampleTag tone="yellow" short />}
                           </span>
                         </span>
                         <Check active={active} round />
@@ -390,7 +390,7 @@ export function Configurator({ model }: { model: Model }) {
             {state.step === 2 && (
               <div className="mt-6 space-y-9">
                 <fieldset>
-                  <legend className="label text-acero">Marca</legend>
+                  <legend className="label text-asfalto/75">Marca</legend>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {[...pickupBrands, { id: OTHER_BRAND, name: "Otra", models: [] }].map((b) => (
                       <Chip
@@ -416,7 +416,7 @@ export function Configurator({ model }: { model: Model }) {
 
                 {brand && brand.models.length > 1 && (
                   <fieldset>
-                    <legend className="label text-acero">Modelo</legend>
+                    <legend className="label text-asfalto/75">Modelo</legend>
                     <div className="mt-3 flex flex-wrap gap-2">
                       {brand.models.map((pm) => (
                         <Chip
@@ -433,14 +433,14 @@ export function Configurator({ model }: { model: Model }) {
 
                 {brand && brand.models.length === 1 && (
                   <p className="text-[1.0625rem]">
-                    <span className="label mr-3 text-acero">Modelo</span>
+                    <span className="label mr-3 text-asfalto/75">Modelo</span>
                     <span className="font-semibold">{brand.models[0].name}</span>
                   </p>
                 )}
 
                 {state.brand === OTHER_BRAND && (
                   <div>
-                    <label htmlFor="otra-pickup" className="label text-acero">
+                    <label htmlFor="otra-pickup" className="label text-asfalto/75">
                       Marca y modelo de tu pick up
                     </label>
                     <input
@@ -456,7 +456,7 @@ export function Configurator({ model }: { model: Model }) {
                 )}
 
                 <fieldset>
-                  <legend className="label text-acero">Cabina</legend>
+                  <legend className="label text-asfalto/75">Cabina</legend>
                   <div className="mt-3 grid max-w-md grid-cols-2 gap-2">
                     {(Object.keys(cabinLabels) as Cabin[]).map((c) => (
                       <Chip
@@ -471,8 +471,8 @@ export function Configurator({ model }: { model: Model }) {
                   </div>
                 </fieldset>
 
-                {(cabinWarning || pickupUnconfirmed || !model.pickups) && (
-                  <div className="max-w-xl border-l-4 border-asfalto bg-white p-4 text-[0.9375rem] leading-relaxed">
+                {(cabinWarning || pickupUnconfirmed) && (
+                  <div className="max-w-xl border-l-4 border-asfalto bg-asfalto/10 p-4 text-[0.9375rem] leading-relaxed">
                     {cabinWarning && <p>{cabinWarning}</p>}
                     {!cabinWarning && pickupUnconfirmed && (
                       <p>
@@ -486,12 +486,6 @@ export function Configurator({ model }: { model: Model }) {
                         )}
                       </p>
                     )}
-                    {!cabinWarning && !model.pickups && (
-                      <p>
-                        Pick ups compatibles con el {model.name}: <Pending />. Elegí la tuya y lo
-                        confirmamos al pasarte el presupuesto.
-                      </p>
-                    )}
                   </div>
                 )}
               </div>
@@ -501,13 +495,13 @@ export function Configurator({ model }: { model: Model }) {
             {state.step === 3 && (
               <div className="mt-4">
                 {examplePricing && (
-                  <p className="flex flex-wrap items-center gap-2.5 text-[0.9375rem] text-acero">
-                    <ExampleTag tone="light" />
+                  <p className="flex flex-wrap items-center gap-2.5 text-[0.9375rem] text-asfalto/75">
+                    <ExampleTag tone="yellow" />
                     {optionsNote}
                   </p>
                 )}
                 {model.optionsNote && (
-                  <p className="mt-2 text-[0.9375rem] text-acero">
+                  <p className="mt-2 text-[0.9375rem] text-asfalto/75">
                     <WithPending text={model.optionsNote} />
                   </p>
                 )}
@@ -525,8 +519,8 @@ export function Configurator({ model }: { model: Model }) {
                               <label
                                 key={o.id}
                                 className={cx(
-                                  "focus-ring-within flex cursor-pointer items-center gap-3.5 border-2 bg-white p-3 transition-colors",
-                                  active ? "border-asfalto" : "border-transparent hover:border-niebla",
+                                  "focus-ring-within flex cursor-pointer items-center gap-3.5 rounded-lg border-2 p-3 transition-colors",
+                                  active ? "border-asfalto bg-asfalto/[0.09]" : "border-asfalto/25 hover:border-asfalto",
                                 )}
                               >
                                 <input
@@ -537,25 +531,25 @@ export function Configurator({ model }: { model: Model }) {
                                 />
                                 <span
                                   className={cx(
-                                    "flex h-14 w-14 shrink-0 items-center justify-center transition-colors",
-                                    active ? "bg-amarillo text-asfalto" : "bg-hormigon text-asfalto",
+                                    "flex h-14 w-14 shrink-0 items-center justify-center rounded transition-colors",
+                                    active ? "bg-asfalto text-amarillo" : "bg-asfalto/10 text-asfalto",
                                   )}
                                 >
                                   <OptionIcon name={o.icon} />
                                 </span>
                                 <span className="min-w-0 flex-1">
                                   <span className="block font-semibold leading-tight">{o.name}</span>
-                                  <span className="mt-1 block text-sm leading-snug text-acero">
+                                  <span className="mt-1 block text-sm leading-snug text-asfalto/75">
                                     {o.description}
                                   </span>
                                   <span className="nums mt-1.5 flex flex-wrap items-center gap-x-2 text-[0.9375rem] font-semibold">
                                     + {formatPrice(o.price)}
                                     {o.priceStatus === "publicado" && (
-                                      <span className="text-[0.8125rem] font-medium text-acero">
+                                      <span className="text-[0.8125rem] font-medium text-asfalto/75">
                                         precio de lista
                                       </span>
                                     )}
-                                    <span className="text-[0.8125rem] font-normal text-acero">
+                                    <span className="text-[0.8125rem] font-normal text-asfalto/75">
                                       · Peso{" "}
                                       {typeof o.weightKg === "number" ? `+${formatNumber(o.weightKg)} kg` : <Pending />}
                                     </span>
@@ -576,7 +570,7 @@ export function Configurator({ model }: { model: Model }) {
             {/* ------------------- 4. Presupuesto ------------------- */}
             {state.step === 4 && (
               <div className="mt-6 space-y-8">
-                <p className="hidden max-w-xl text-[1.0625rem] leading-relaxed text-acero lg:block">
+                <p className="hidden max-w-xl text-[1.0625rem] leading-relaxed text-asfalto/75 lg:block">
                   Revisá el detalle a la derecha. Si está todo bien, completá tus datos y mandalo: te
                   respondemos por WhatsApp.
                 </p>
@@ -601,7 +595,7 @@ export function Configurator({ model }: { model: Model }) {
                 </div>
 
                 {!pickup && (
-                  <p className="border-l-4 border-asfalto bg-white p-4 text-[0.9375rem]">
+                  <p className="border-l-4 border-asfalto bg-asfalto/10 p-4 text-[0.9375rem]">
                     Todavía no elegiste la pick up.{" "}
                     <button type="button" onClick={() => goTo(2)} className="link font-semibold">
                       Elegila en el paso 2
@@ -621,7 +615,7 @@ export function Configurator({ model }: { model: Model }) {
                   <h3 className="display text-[2rem]">¿A quién le pasamos el presupuesto?</h3>
                   <div className="grid gap-5 md:grid-cols-2">
                     <div className="md:col-span-2">
-                      <label htmlFor="nombre" className="label text-acero">
+                      <label htmlFor="nombre" className="label text-asfalto/75">
                         Nombre
                       </label>
                       <input
@@ -646,7 +640,7 @@ export function Configurator({ model }: { model: Model }) {
                       )}
                     </div>
                     <div>
-                      <label htmlFor="provincia" className="label text-acero">
+                      <label htmlFor="provincia" className="label text-asfalto/75">
                         Provincia
                       </label>
                       <select
@@ -663,7 +657,7 @@ export function Configurator({ model }: { model: Model }) {
                       </select>
                     </div>
                     <div>
-                      <label htmlFor="cuando" className="label text-acero">
+                      <label htmlFor="cuando" className="label text-asfalto/75">
                         ¿Para cuándo lo querés?
                       </label>
                       <select
@@ -685,17 +679,17 @@ export function Configurator({ model }: { model: Model }) {
                     <button type="submit" className="btn btn-black">
                       <WhatsAppIcon size={20} /> Enviar presupuesto por WhatsApp
                     </button>
-                    <button type="button" onClick={share} className="btn btn-white">
+                    <button type="button" onClick={share} className="btn btn-tint">
                       <ShareIcon /> Compartir configuración
                     </button>
-                    <button type="button" onClick={downloadPdf} className="btn btn-white">
+                    <button type="button" onClick={downloadPdf} className="btn btn-tint">
                       <DownloadIcon /> Descargar PDF
                     </button>
                   </div>
                   <p className="min-h-5 text-sm font-medium" role="status">
                     {shareStatus}
                   </p>
-                  <p className="max-w-xl text-sm leading-relaxed text-acero">
+                  <p className="max-w-xl text-sm leading-relaxed text-asfalto/75">
                     Se abre WhatsApp con el mensaje ya armado: modelo, pick up, cada opcional con su
                     precio y el total. No guardamos tus datos en ningún lado.
                   </p>
@@ -705,7 +699,7 @@ export function Configurator({ model }: { model: Model }) {
           </m.div>
 
           {/* Navegación entre pasos (desktop) */}
-          <div className="mt-12 hidden items-center justify-between border-t border-niebla pt-6 lg:flex">
+          <div className="mt-12 hidden items-center justify-between border-t border-asfalto/25 pt-6 lg:flex">
             {state.step > 1 ? (
               <button type="button" onClick={() => goTo(state.step - 1)} className="link font-semibold">
                 Volver a {STEPS[state.step - 2].toLowerCase()}
@@ -857,7 +851,7 @@ function Check({ active, round = false }: { active: boolean; round?: boolean }) 
       aria-hidden
       className={cx(
         "flex h-8 w-8 shrink-0 items-center justify-center border-2 border-asfalto transition-colors",
-        round && "rounded-full",
+        round ? "rounded-full" : "rounded-md",
         active ? "bg-asfalto text-amarillo" : "text-transparent",
       )}
     >
@@ -882,11 +876,11 @@ function Chip({
   return (
     <label
       className={cx(
-        "focus-ring-within flex min-h-12 cursor-pointer items-center justify-center border-2 px-4 text-center font-display text-[1.375rem] font-bold uppercase leading-none tracking-wide transition-colors",
+        "focus-ring-within flex min-h-12 cursor-pointer items-center justify-center rounded-lg border-2 px-4 text-center font-display text-[1.375rem] font-bold uppercase leading-none tracking-wide transition-colors",
         block && "w-full",
         checked
           ? "border-asfalto bg-asfalto text-amarillo"
-          : "border-transparent bg-white text-asfalto hover:border-niebla",
+          : "border-asfalto text-asfalto hover:bg-asfalto/10",
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onChange} className="sr-only" />

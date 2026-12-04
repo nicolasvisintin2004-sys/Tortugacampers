@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { availableModels, upcomingModels } from "@/content/site";
+import { configurableModels as availableModels, upcomingModels } from "@/content/site";
 import { formatPrice } from "@/lib/format";
 import { ArrowIcon } from "@/components/icons";
 import { Blueprint, ExampleTag, Pending, WithPending } from "@/components/ui";
@@ -15,12 +15,12 @@ export const metadata: Metadata = {
 
 export default function ConfiguratorIndex() {
   return (
-    <div className="bg-hormigon text-asfalto">
-      <div className="bg-asfalto text-white">
-        <div className="wrap pb-8 pt-7 lg:pb-12 lg:pt-12">
-          <p className="label text-casco">Configurador</p>
+    <div data-negro className="bg-amarillo text-asfalto">
+      <div>
+        <div className="wrap pb-2 pt-8 lg:pb-4 lg:pt-14">
+          <p className="label text-asfalto/80">Configurador</p>
           <h1 className="display mt-3 text-[clamp(3.25rem,14vw,6.5rem)]">Armá el tuyo</h1>
-          <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-white/75">
+          <p className="mt-4 max-w-xl text-[1.0625rem] leading-relaxed text-asfalto/85">
             Primero elegí el modelo. Después le sumás tu pick up y los opcionales, y te llevás el
             presupuesto para mandarnos por WhatsApp.
           </p>
@@ -34,9 +34,9 @@ export default function ConfiguratorIndex() {
             <li key={model.slug}>
               <Link
                 href={`/configurador/${model.slug}`}
-                className="group grid h-full grid-cols-[5.5rem_1fr_auto] items-center gap-4 border-2 border-transparent bg-white p-3 transition-colors hover:border-asfalto lg:grid-cols-1 lg:items-start lg:gap-0 lg:p-0"
+                className="group grid h-full grid-cols-[5.5rem_1fr_auto] items-center gap-4 overflow-hidden rounded-lg border-2 border-asfalto p-3 transition-colors hover:bg-asfalto/10 lg:grid-cols-1 lg:items-start lg:gap-0 lg:p-0"
               >
-                <span className="relative block aspect-[4/5] overflow-hidden bg-grafito lg:aspect-[4/3] lg:w-full">
+                <span className="relative block aspect-[4/5] overflow-hidden rounded bg-grafito lg:aspect-[4/3] lg:w-full lg:rounded-none">
                   {model.hero ? (
                     <Image
                       src={model.hero.src}
@@ -52,12 +52,12 @@ export default function ConfiguratorIndex() {
                 </span>
                 <span className="min-w-0 lg:block lg:p-6">
                   <span className="display block text-[2.25rem] lg:text-[3.25rem]">{model.name}</span>
-                  <span className="mt-1 block text-sm leading-snug text-acero lg:mt-2 lg:text-base">
+                  <span className="mt-1 block text-sm leading-snug text-asfalto/75 lg:mt-2 lg:text-base">
                     <WithPending text={model.forWho} />
                   </span>
                   <span className="nums mt-2 flex flex-wrap items-center gap-2 font-semibold lg:mt-4">
                     {model.price ? `Desde ${formatPrice(model.price.amount)}` : <Pending />}
-                    {model.price?.status === "ejemplo" && <ExampleTag tone="light" short />}
+                    {model.price?.status === "ejemplo" && <ExampleTag tone="yellow" short />}
                   </span>
                   <span className="mt-5 hidden items-center gap-2 font-display text-xl font-bold uppercase tracking-wide lg:flex">
                     Configurar <ArrowIcon className="transition-transform group-hover:translate-x-1" />
@@ -70,7 +70,7 @@ export default function ConfiguratorIndex() {
         </ul>
 
         {upcomingModels.length > 0 && (
-          <p className="mt-8 text-acero">
+          <p className="mt-8 text-asfalto/75">
             En desarrollo, todavía sin configurador:{" "}
             {upcomingModels.map((m, i) => (
               <span key={m.slug}>

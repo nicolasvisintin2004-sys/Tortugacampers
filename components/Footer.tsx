@@ -1,53 +1,39 @@
 import Link from "next/link";
-import { modelLines, site } from "@/content/site";
+import { nav, site } from "@/content/site";
 import { messages, whatsappLink } from "@/lib/whatsapp";
-import { ArrowIcon, InstagramIcon, MailIcon, WhatsAppIcon } from "@/components/icons";
+import { InstagramIcon, MailIcon, WhatsAppIcon } from "@/components/icons";
 import { Logo, Pending } from "@/components/ui";
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/10 bg-asfalto text-white print:hidden">
-      <div className="wrap grid gap-12 py-16 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-16 lg:py-24">
+    <footer className="site-footer border-t border-white/10 bg-plomo text-white print:hidden">
+      <div className="wrap grid gap-9 py-9 lg:grid-cols-[1.4fr_1fr_1fr] lg:gap-12 lg:py-12">
         <div>
           <Logo className="h-14 w-auto lg:h-[4.5rem]" />
           <p className="mt-6 max-w-sm text-white/70">{site.description}</p>
-          <Link href="/configurador" className="btn btn-yellow mt-8">
+          <Link href="/configurador" className="btn btn-yellow mt-6">
             Armá el tuyo
           </Link>
         </div>
 
-        <nav aria-label="Modelos en el pie">
-          {modelLines.map((line, n) => (
-            <div key={line.name} className={n > 0 ? "mt-6" : undefined}>
-              <p className="label text-casco">{line.name}</p>
-              <ul className="mt-3 space-y-1">
-                {line.models.map((m) => {
-                  const upcoming = m.status === "proximamente";
-                  return (
-                    <li key={m.slug}>
-                      <Link
-                        href={`/modelos/${m.slug}`}
-                        className={`inline-flex min-h-11 items-center gap-3 font-display text-2xl font-bold uppercase tracking-wide hover:text-amarillo ${upcoming ? "text-white/55" : ""}`}
-                      >
-                        {m.name}
-                        {upcoming && <span className="label text-[0.5625rem]">Próximamente</span>}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-          <Link
-            href="/preguntas-frecuentes"
-            className="mt-5 inline-flex min-h-11 items-center gap-2 text-[1.0625rem] hover:text-amarillo"
-          >
-            Preguntas frecuentes <ArrowIcon size={18} />
-          </Link>
+        <nav aria-label="Secciones en el pie">
+          <p className="label text-plata">El sitio</p>
+          <ul className="mt-3 space-y-1">
+            {nav.map((item) => (
+              <li key={item.href}>
+                <Link
+                  href={item.href}
+                  className="inline-flex min-h-11 items-center font-display text-2xl font-bold uppercase tracking-wide hover:text-amarillo"
+                >
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <div>
-          <p className="label text-casco">Contacto</p>
+          <p className="label text-plata">Contacto</p>
           <ul className="mt-4 space-y-1 text-[1.0625rem]">
             <li>
               <a
@@ -87,19 +73,25 @@ export function Footer() {
           </ul>
           <dl className="mt-6 space-y-3 text-[0.9375rem] text-white/70">
             <div>
-              <dt className="label text-casco">Ubicación</dt>
+              <dt className="label text-plata">Ubicación</dt>
+              <dd className="mt-1">{site.location ?? <Pending />}</dd>
+            </div>
+            <div>
+              <dt className="label text-plata">Visitas</dt>
               <dd className="mt-1">
-                {site.location ?? <Pending />}
-                {!site.address && (
-                  <>
-                    {" "}
-                    · dirección <Pending />
-                  </>
-                )}
+                {site.visit}{" "}
+                <a
+                  href={whatsappLink(messages.visit)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="link whitespace-nowrap font-medium text-white hover:text-amarillo"
+                >
+                  Coordinar una visita
+                </a>
               </dd>
             </div>
             <div>
-              <dt className="label text-casco">Web</dt>
+              <dt className="label text-plata">Web</dt>
               <dd className="mt-1">{site.domain ?? <Pending />}</dd>
             </div>
           </dl>

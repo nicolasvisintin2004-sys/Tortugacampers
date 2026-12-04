@@ -1,15 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { modelLines, site } from "@/content/site";
+import { nav, site } from "@/content/site";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { ArrowIcon, CloseIcon, InstagramIcon, MenuIcon, WhatsAppIcon } from "@/components/icons";
+import { isNavActive } from "@/components/NavMenu";
 
 export function MobileMenu() {
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!open) return;
@@ -49,49 +52,33 @@ export function MobileMenu() {
         ref={panelRef}
         hidden={!open}
         tabIndex={-1}
-        className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto bg-asfalto"
+        className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto bg-grafito"
       >
         <nav
           aria-label="Menú principal"
-          className="wrap flex min-h-full flex-col pb-8 pt-6"
+          className="wrap flex min-h-full flex-col pb-8 pt-4"
           // Cualquier link del menú lo cierra al navegar.
           onClick={(e) => {
             if ((e.target as HTMLElement).closest("a")) setOpen(false);
           }}
         >
-          {modelLines.map((line, i) => (
-            <div key={line.name} className={i > 0 ? "mt-8" : undefined}>
-              <p className="label text-casco">{line.name}</p>
-              <ul className="mt-3 border-t border-white/15">
-                {line.models.map((model) => {
-                  const upcoming = model.status === "proximamente";
-                  return (
-                    <li key={model.slug} className="border-b border-white/15">
-                      <Link
-                        href={`/modelos/${model.slug}`}
-                        className={`flex items-center justify-between ${upcoming ? "py-3.5 text-white/60" : "py-4"}`}
-                      >
-                        <span className={`display ${upcoming ? "text-[1.75rem]" : "text-[2.75rem]"}`}>
-                          {model.name}
-                        </span>
-                        <span className={`label ${model.status === "lanzamiento" ? "text-amarillo" : upcoming ? "" : "text-casco"}`}>
-                          {model.statusLabel}
-                        </span>
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-          ))}
-
-          <Link
-            href="/preguntas-frecuentes"
-            className="mt-8 flex items-center justify-between border-y border-white/15 py-4"
-          >
-            <span className="display text-[1.75rem]">Preguntas frecuentes</span>
-            <ArrowIcon />
-          </Link>
+          <ul className="border-t border-white/15">
+            {nav.map((item) => {
+              const active = isNavActive(item.href, item.label, pathname);
+              return (
+                <li key={item.href} className="border-b border-white/15">
+                  <Link
+                    href={item.href}
+                    aria-current={pathname === item.href ? "page" : undefined}
+                    className={`flex items-center justify-between py-4 ${active ? "text-amarillo" : ""}`}
+                  >
+                    <span className="display text-[2.5rem]">{item.label}</span>
+                    <ArrowIcon />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
 
           <Link href="/configurador" className="btn btn-yellow mt-8 w-full">
             Armá el tuyo <ArrowIcon />

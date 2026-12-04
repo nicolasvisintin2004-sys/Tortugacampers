@@ -1,6 +1,8 @@
 # Tortuga Campers — demo de sitio
 
-Demo para Tortuga Campers hecha por Visintin Studio: home, una página por modelo y un configurador por modelo que arma el presupuesto y lo manda por WhatsApp.
+Demo para Tortuga Campers hecha por Visintin Studio. No es una landing: es un sitio en partes, con una página por línea (Línea T y Línea Discover), una por modelo con recorrido de fotos, Personalizados, Exposiciones (con las reseñas), Preguntas frecuentes y un configurador por modelo que arma el presupuesto y lo manda por WhatsApp.
+
+Colores: paleta "Plano" (gris grafito con amarillo) en todo el sitio. El configurador es la excepción y queda en negro y amarillo.
 
 Next.js 15 (App Router) · TypeScript · Tailwind CSS 4 · Framer Motion.
 
@@ -25,7 +27,13 @@ Todo vive en un solo archivo tipado: [`content/site.ts`](content/site.ts).
 - **WhatsApp:** `site.whatsapp` (formato internacional, sin `+` ni espacios). Hoy tiene el número que pasó Martín. Si queda vacío, los botones abren WhatsApp con el mensaje armado y dejan elegir el contacto.
 - **Modelos, specs y precios:** `models`. Un dato en `null` se muestra como `[A confirmar]`; un precio con `status: "ejemplo"` se marca como valor de ejemplo.
 - **Opcionales del configurador:** `options`. La lista sale de la propuesta del Discover DC; los precios son de ejemplo salvo los marcados `priceStatus: "publicado"` (el tray). Los del mismo `group` se excluyen entre sí. Con todos los precios reales, pasar `examplePricing` a `false`.
-- **FAQ, proceso, comparativa, "Tortuga en ruta":** al final del mismo archivo.
+- **Menú:** `nav`. **Líneas:** `lines` (texto e imagen de cada una).
+- **T-340 por etapas:** `stages` dentro del modelo. Con `text: null` cada etapa se muestra como `[A confirmar]`.
+- **Recorrido de cada modelo:** `tours`. Cada parada es una foto con puntos; `x` e `y` son el porcentaje de la foto donde va el punto (0,0 = arriba a la izquierda). Para sumar un punto alcanza con agregar una línea `{ x, y, label, text }`. Un modelo sin entrada en `tours` no muestra el recorrido.
+- **Personalizados:** `custom` (los proyectos hechos se cargan en `custom.projects`).
+- **Exposiciones y reseñas:** `onTheRoad` (expos y fotos) y `deliveries` (reseñas; nunca cargar una que no sea real).
+- **FAQ y "Cómo trabajamos":** al final del mismo archivo.
+- **Configurador:** solo aparecen los modelos disponibles con precio base (`configurableModels`). El T-340 no tiene configurador hasta que tenga precio.
 
 Las páginas `/modelos/[slug]` y `/configurador/[slug]` se generan desde ese archivo con `generateStaticParams`.
 

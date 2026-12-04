@@ -9,11 +9,10 @@ import { Photo, SectionHead } from "@/components/ui";
  */
 export function Advantages() {
   return (
-    <section aria-labelledby="ventajas-titulo" className="bg-asfalto py-20 text-white lg:py-32">
+    <section aria-labelledby="ventajas-titulo" className="bg-plomo py-8 text-white lg:py-12">
       <div className="wrap">
         <SectionHead
           id="ventajas-titulo"
-          eyebrow="El argumento técnico"
           title={
             <>
               5 ventajas de elegir <span className="whitespace-nowrap">un Tortuga</span>
@@ -26,7 +25,7 @@ export function Advantages() {
         <ol
           tabIndex={0}
           aria-label="Las 5 ventajas. Deslizá para verlas."
-          className="strip mt-10 scroll-pl-5 gap-4 px-5 pb-2 lg:mx-auto lg:mt-16 lg:grid lg:max-w-[82.5rem] lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:px-10 lg:pb-0"
+          className="strip mt-6 scroll-pl-5 gap-4 px-5 pb-2 lg:mx-auto lg:mt-7 lg:grid lg:max-w-[82.5rem] lg:grid-cols-5 lg:gap-5 lg:overflow-visible lg:px-10 lg:pb-0"
         >
           {advantages.map((item, i) => (
             <li
@@ -36,11 +35,11 @@ export function Advantages() {
               <Photo
                 image={item.image}
                 sizes="(min-width: 1024px) 18vw, 76vw"
-                className="aspect-[4/5] lg:aspect-[3/5]"
+                className="aspect-[4/5]"
               >
                 <div
                   aria-hidden
-                  className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-asfalto/75 to-transparent"
+                  className="absolute inset-x-0 top-0 h-2/5 bg-gradient-to-b from-plomo/80 to-transparent"
                 />
                 <span aria-hidden className="display absolute left-4 top-3 text-[5.5rem] leading-[0.8]">
                   {i + 1}

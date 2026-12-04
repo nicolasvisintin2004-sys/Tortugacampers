@@ -2,13 +2,17 @@
 
 /* ------------------------------------------------------------------
    Tortuga Campers — tokens
-   Paleta tomada del logo y de los reels: negro de fondo, gris del casco
-   de PRFV, amarillo de los títulos "DISCOVER" y el rojo de la T (solo logo).
+   Paleta "Plano": gris grafito de fondo, gris del casco de PRFV y el
+   amarillo de los títulos "DISCOVER". El rojo de la T, solo en el logo.
+   El configurador es la excepción: queda en negro y amarillo.
    ------------------------------------------------------------------ */
 @theme {
   --color-asfalto: #0c0c0d;
   --color-carbon: #17181a;
+  --color-plomo: #222528;
   --color-grafito: #2a2d31;
+  --color-pizarra: #353a3f;
+  --color-plata: #a9adb3;
   --color-acero: #5a5f66;
   --color-casco: #8c9197;
   --color-niebla: #c9ccd1;
@@ -30,7 +34,7 @@
   }
 
   body {
-    background: var(--color-asfalto);
+    background: var(--color-grafito);
     color: #fff;
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -225,6 +229,14 @@
   .btn-graphite:hover {
     background: #383c41;
   }
+  /* Secundario sobre amarillo: tinte negro, sin salir de la paleta del configurador. */
+  .btn-tint {
+    background: rgb(12 12 13 / 0.1);
+    color: var(--color-asfalto);
+  }
+  .btn-tint:hover {
+    background: rgb(12 12 13 / 0.2);
+  }
   .btn-sm {
     min-height: 2.75rem;
     padding-inline: 1.125rem;
@@ -292,6 +304,41 @@
     background-repeat: no-repeat;
     background-position: right 0.75rem center;
     background-size: 1.25rem;
+  }
+}
+
+/* El configurador conserva el negro: cabecera y pie lo acompañan. */
+body:has([data-negro]) .site-header,
+body:has([data-negro]) .site-footer {
+  background: var(--color-asfalto);
+}
+
+/* Campos dentro del configurador: amarillo claro con borde negro. */
+[data-negro] .field {
+  background-color: #fbf6c4;
+  border: 2px solid var(--color-asfalto);
+}
+[data-negro] .field::placeholder {
+  color: rgb(12 12 13 / 0.55);
+}
+
+/* Recorrido: el punto late hasta que lo tocás. */
+@keyframes punto-late {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.75;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes foto-entra {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
   }
 }
 

@@ -3,8 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import {
-  availableModels,
-
+  configurableModels as availableModels,
   homeConfigurator,
   options,
   site,
@@ -35,8 +34,8 @@ export function MiniConfigurator() {
     setPicked((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-stretch lg:gap-14">
-      <div className="space-y-9">
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-stretch lg:gap-10">
+      <div className="space-y-7">
         <fieldset>
           <legend className="label text-asfalto/80">1 · Elegí el modelo</legend>
           <div className="mt-3 grid grid-cols-3 gap-2">
@@ -46,7 +45,7 @@ export function MiniConfigurator() {
                 <label
                   key={m.slug}
                   className={cx(
-                    "focus-ring-within flex min-h-[3.75rem] cursor-pointer items-center justify-center border-2 border-asfalto px-2 text-center font-display text-[1.375rem] font-bold uppercase leading-[0.95] tracking-wide transition-colors sm:text-2xl",
+                    "focus-ring-within flex min-h-[3.75rem] cursor-pointer items-center justify-center rounded-lg border-2 border-asfalto px-2 text-center font-display text-[1.375rem] font-bold uppercase leading-[0.95] tracking-wide transition-colors sm:text-2xl",
                     active ? "bg-asfalto text-amarillo" : "text-asfalto hover:bg-asfalto/10",
                   )}
                 >
@@ -91,7 +90,7 @@ export function MiniConfigurator() {
                   <span
                     aria-hidden
                     className={cx(
-                      "flex h-8 w-8 shrink-0 items-center justify-center border-2 border-asfalto transition-colors",
+                      "flex h-8 w-8 shrink-0 items-center justify-center rounded-md border-2 border-asfalto transition-colors",
                       active ? "bg-asfalto text-amarillo" : "text-transparent",
                     )}
                   >

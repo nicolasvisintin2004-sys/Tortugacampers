@@ -1,18 +1,18 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getModel, models, site, specLabels, type SpecKey } from "@/content/site";
+import { getModel, isConfigurable, models, site, specLabels, tours, type SpecKey } from "@/content/site";
 import { siteUrl } from "@/lib/format";
 import { JsonLd } from "@/components/JsonLd";
 import {
-  ModelCompare,
-  ModelCompatibility,
   ModelCta,
   ModelEquipment,
   ModelGallery,
   ModelHero,
   ModelSpecs,
+  ModelStages,
   UpcomingModel,
 } from "@/components/model/ModelSections";
+import { Tour } from "@/components/model/Tour";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -60,6 +60,7 @@ export default async function ModelPage({ params }: Props) {
   if (model.status === "proximamente") return <UpcomingModel model={model} />;
 
   const url = siteUrl();
+  const tour = tours[model.slug];
   const specKeys = Object.keys(specLabels) as SpecKey[];
 
   return (
@@ -97,17 +98,17 @@ export default async function ModelPage({ params }: Props) {
               price: model.price.amount,
               priceCurrency: site.currency,
               availability: "https://schema.org/MadeToOrder",
-              url: `${url}/configurador/${model.slug}`,
+              url: `${url}/${isConfigurable(model) ? "configurador" : "modelos"}/${model.slug}`,
             },
           }),
         }}
       />
       <ModelHero model={model} />
-      <ModelGallery model={model} />
+      {tour && <Tour tour={tour} modelName={model.name} />}
+      <ModelStages model={model} />
       <ModelSpecs model={model} />
       <ModelEquipment model={model} />
-      <ModelCompatibility model={model} />
-      <ModelCompare model={model} />
+      <ModelGallery model={model} />
       <ModelCta model={model} />
     </>
   );

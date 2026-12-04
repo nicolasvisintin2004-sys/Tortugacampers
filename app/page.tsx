@@ -1,14 +1,6 @@
 import { Hero } from "@/components/home/Hero";
-import { Lineup } from "@/components/home/Lineup";
 import { Advantages } from "@/components/home/Advantages";
-import {
-  Comparison,
-  ConfiguratorBand,
-  Deliveries,
-  FaqTeaser,
-  OnTheRoad,
-  Process,
-} from "@/components/home/Sections";
+import { ConfiguratorBand, Process } from "@/components/home/Sections";
 import { JsonLd } from "@/components/JsonLd";
 import { site } from "@/content/site";
 import { siteUrl } from "@/lib/format";
@@ -41,14 +33,9 @@ export default function Home() {
         }}
       />
       <Hero />
-      <Lineup />
       <Advantages />
-      <ConfiguratorBand />
-      <Comparison />
       <Process />
-      <OnTheRoad />
-      <Deliveries />
-      <FaqTeaser />
+      <ConfiguratorBand />
     </>
   );
 }

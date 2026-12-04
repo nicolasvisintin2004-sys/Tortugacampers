@@ -80,7 +80,14 @@ export type Model = {
   pickupsNote?: string;
   /** Aclaración sobre los opcionales en el configurador de este modelo. */
   optionsNote?: string;
+  /** Modelos que se arman por etapas (T-340). `text: null` = [A confirmar]. */
+  stages?: { name: string; text: string | Pending }[];
 };
+
+/** Punto del recorrido. `x` e `y` son % de la foto (0 = izquierda / arriba). */
+export type Hotspot = { x: number; y: number; label: string; text?: string };
+export type TourStop = { title: string; image: SiteImage; hotspots: Hotspot[] };
+export type Tour = { exterior: TourStop[]; interior: TourStop[] };
 
 export type OptionCategoryId = "energia" | "confort" | "bano" | "exterior" | "pickup";
 
@@ -158,9 +165,10 @@ export const site = {
     followers: "15 mil",
   },
 
-  /** Geoetiqueta de sus posteos. Dirección de fábrica: [A confirmar]. */
-  location: "Buenos Aires, Argentina" as string | Pending,
-  address: null as string | Pending,
+  /** Lo pasó Martín (diciembre 2026): la fábrica está en Parque Patricios. */
+  location: "Parque Patricios, Buenos Aires, Argentina" as string | Pending,
+  /** Visitas a la fábrica. */
+  visit: "La fábrica se puede visitar con cita previa. Se coordina por WhatsApp.",
 
   /** Publicado en Instagram el 8/10/2026 ("Visitanos próximamente en…"). */
   domain: "tortugacampers.com.ar" as string | Pending,
@@ -401,6 +409,41 @@ export const specLabels: Record<SpecKey, string> = {
 
 export const models: Model[] = [
   {
+    // Lo contó Martín en la reunión del 1/12/2026: se vende semi-terminado y
+    // se completa en 3 etapas. Qué incluye cada etapa, medidas y precio: [A confirmar].
+    slug: "t-340",
+    name: "T-340",
+    line: "Línea T",
+    status: "disponible",
+    statusLabel: "Por etapas",
+    forWho:
+      "El que se arma por etapas: te lo llevás semi-terminado y lo vas completando a medida que tu presupuesto lo permite.",
+    intro:
+      "Tres etapas, una después de la otra. Arrancás con el camper semi-terminado y le sumás el resto cuando quieras, sin hacer toda la inversión de entrada.",
+    price: null,
+    hero: null,
+    gallery: [],
+    dryWeightKg: null,
+    specs: {
+      peso: null,
+      largo: null,
+      ancho: null,
+      alto: null,
+      plazas: null,
+      agua: null,
+      energia: null,
+    },
+    extraSpecs: [],
+    equipment: [],
+    stages: [
+      { name: "Etapa 1", text: null },
+      { name: "Etapa 2", text: null },
+      { name: "Etapa 3", text: null },
+    ],
+    cabins: null,
+    pickups: null,
+  },
+  {
     // Fuente: posteo del 6/5/2026 y reel de recorrido del T-350.
     slug: "t-350",
     name: "T-350",
@@ -408,7 +451,7 @@ export const models: Model[] = [
     status: "disponible",
     statusLabel: "Disponible",
     forWho:
-      "Liviano y compacto para pick ups doble cabina: 650 kg, cuatro plazas y baño completo.",
+      "Completamente equipado y con posibilidad de personalizarlo: 650 kg, cuatro plazas y baño completo.",
     intro:
       "Pesa solamente 650 kg y lleva el peso sobre el eje trasero. Cocina Dometic, baño con ducha y energía solar Victron, listo para salir.",
     price: {
@@ -517,7 +560,8 @@ export const models: Model[] = [
     line: "Línea T",
     status: "disponible",
     statusLabel: "Disponible",
-    forWho: "El otro modelo de la línea T. Medidas, peso y plazas [A confirmar].",
+    forWho:
+      "Completamente equipado y con posibilidad de personalizarlo. Medidas, peso y plazas [A confirmar].",
     intro:
       "Mismo método constructivo que toda la línea: casco de PRFV con alma de poliuretano, equipamiento Dometic y energía Victron. Ficha técnica [A confirmar].",
     price: { amount: 30000, status: "ejemplo" },
@@ -716,6 +760,9 @@ export const models: Model[] = [
 
 export const availableModels = models.filter((m) => m.status !== "proximamente");
 export const upcomingModels = models.filter((m) => m.status === "proximamente");
+/** Los que tienen configurador: disponibles y con precio base cargado. */
+export const configurableModels = availableModels.filter((m) => m.price !== null);
+export const isConfigurable = (m: Model) => configurableModels.some((c) => c.slug === m.slug);
 export const getModel = (slug: string) => models.find((m) => m.slug === slug);
 
 /* ------------------------------------------------------------------ */
@@ -1029,20 +1076,8 @@ export const timeframes = [
 ];
 
 /* ------------------------------------------------------------------ */
-/* Home: comparativa, proceso, en ruta, FAQ                             */
+/* Proceso, exposiciones, FAQ                                            */
 /* ------------------------------------------------------------------ */
-
-/** Filas de la comparativa. Cada valor sigue el orden de `availableModels`. */
-export const comparison: { label: string; values: (string | Pending)[] }[] = [
-  { label: "Pick up", values: ["Doble cabina", null, "Doble cabina"] },
-  { label: "Peso", values: ["650 kg", null, "790 kg en seco"] },
-  { label: "Plazas", values: ["4", null, "4"] },
-  { label: "Cama principal", values: ["1,60 × 1,95 m", null, "1,40 × 1,95 m"] },
-  { label: "Cama secundaria", values: ["Comedor convertible", null, "1,00 × 1,95 m"] },
-  { label: "Agua", values: ["90 L + 90 L grises", null, "90 L + 90 L grises"] },
-  { label: "Panel solar", values: ["380 W", null, "420 W"] },
-  { label: "Batería", values: ["Gel, 100 Ah", null, "Litio, 100 Ah"] },
-];
 
 export const workSteps: { title: string; text: string; time: string | Pending }[] = [
   {
@@ -1098,7 +1133,7 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
   {
     q: "¿Sirve para mi pick up?",
     topic: "pickup",
-    a: "Hacemos campers fijos o desmontables solo para pick ups, doble o simple cabina, y buscamos el centro de gravedad óptimo en cada modelo. Se montan en las más comunes: Toyota Hilux, Volkswagen Amarok, Ford Ranger, Chevrolet S10, Nissan Frontier, Renault Alaskan, Raptor y RAM, entre otras. Si la tuya no está en la lista, escribinos con marca, modelo y cabina y te decimos qué modelo le va.",
+    a: "Hacemos campers fijos o desmontables solo para pick ups, doble o simple cabina, y buscamos el centro de gravedad óptimo en cada modelo. Escribinos con marca, modelo y cabina y te decimos qué modelo le va.",
   },
   {
     q: "¿Hay que modificar la suspensión?",
@@ -1122,7 +1157,7 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
     q: "¿Qué trae de serie?",
     topic: "camper",
     a: "El T-350 y el Discover DC traen heladera de 80 litros a compresor, anafe doble con bacha, baño con ducha, calefón de 6 litros, tanques de 90 L de aguas blancas y grises, panel solar con equipos Victron Energy, instalación de 220 V y cuatro patas elevables. El detalle completo está en la página de cada modelo.",
-    pending: "Equipamiento del T-380 [A confirmar].",
+    pending: "Equipamiento del T-380 y de cada etapa del T-340 [A confirmar].",
   },
   {
     q: "¿De qué está hecho?",
@@ -1164,12 +1199,205 @@ export const modelLines: { name: string; models: Model[] }[] = models.reduce<
   return acc;
 }, []);
 
-/** Bajada de cada línea en el home. */
-export const lineIntros: Record<string, string> = {
-  "Línea T":
-    "Campers livianos y compactos para pick ups doble cabina, con el peso sobre el eje trasero. El T-350 pesa 650 kg con cuatro plazas y baño completo.",
-  "Línea Discover":
-    "Campers técnicos que se acercan a los espacios de un motorhome. El Discover DC va sobre un tray de carga; el CS y el CS Raptor están en desarrollo.",
+/** Las dos líneas: cada una tiene su página. */
+export const lines: {
+  name: string;
+  href: string;
+  /** Bajada de la página de la línea. */
+  intro: string;
+}[] = [
+  {
+    name: "Línea T",
+    href: "/linea-t",
+    intro:
+      "Tres campers con el peso sobre el eje trasero. El T-340 se arma por etapas; el T-350 y el T-380 salen completamente equipados y se pueden personalizar.",
+  },
+  {
+    name: "Línea Discover",
+    href: "/linea-discover",
+    intro:
+      "Campers técnicos que se acercan a los espacios de un motorhome. El Discover DC es para doble cabina y va sobre el tray de carga; el CS y el CS Raptor están en desarrollo.",
+  },
+];
+
+export const getLine = (name: string) => lines.find((l) => l.name === name)!;
+
+/** Menú principal. */
+export const nav: { label: string; short?: string; href: string }[] = [
+  { label: "Línea T", href: "/linea-t" },
+  { label: "Línea Discover", href: "/linea-discover" },
+  { label: "Personalizados", href: "/personalizados" },
+  { label: "Exposiciones", href: "/exposiciones" },
+  { label: "Preguntas frecuentes", short: "Preguntas", href: "/preguntas-frecuentes" },
+];
+
+/* ------------------------------------------------------------------ */
+/* Recorridos: fotos con puntos                                         */
+/* ------------------------------------------------------------------ */
+
+/**
+ * RECORRIDOS
+ * Cada parada es una foto con puntos. `x` e `y` son el % de la foto donde
+ * va el punto (0,0 = arriba a la izquierda). Para sumar un punto alcanza
+ * con agregar una línea. Los nombres salen del equipamiento de cada modelo.
+ */
+export const tours: Record<string, Tour> = {
+  "discover-dc": {
+    exterior: [
+      {
+        title: "Sobre la pick up",
+        image: images.dc.exterior,
+        hotspots: [
+          { x: 40, y: 37, label: "Carrocería de panel sándwich", text: "PRFV + poliuretano + PRFV." },
+          { x: 13, y: 33, label: "Ventanas S4 de doble acrílico", text: "Con mosquitero y blackout en el marco." },
+          { x: 13, y: 54, label: "Tray de carga", text: "La base sobre la que va el módulo." },
+        ],
+      },
+      {
+        title: "De perfil",
+        image: images.dc.perfil,
+        hotspots: [
+          { x: 32, y: 56.5, label: "Eje trasero", text: "Ahí va apoyado el peso del camper." },
+          { x: 25, y: 53, label: "Tray de carga" },
+          { x: 9.2, y: 57, label: "Patas elevables" },
+        ],
+      },
+      {
+        title: "Desmontado",
+        image: images.dc.modulo,
+        hotspots: [
+          { x: 40, y: 38, label: "Panel solar de 420 W" },
+          { x: 63, y: 43, label: "Ventanas S4 de doble acrílico" },
+          { x: 48, y: 50, label: "Carrocería de panel sándwich" },
+          { x: 64, y: 76, label: "4 patas elevables", text: "El módulo queda parado solo." },
+        ],
+      },
+    ],
+    interior: [
+      {
+        title: "Entrada",
+        image: images.dc.interior,
+        hotspots: [
+          { x: 60, y: 11, label: "Claraboya LED", text: "Con extractor, ventilador y mosquitero." },
+          { x: 25, y: 66, label: "Cama principal", text: "1,40 × 1,95 m." },
+          { x: 30, y: 47, label: "Ventana", text: "Con mosquitero y blackout." },
+          { x: 58, y: 77, label: "Anafe doble" },
+          { x: 70, y: 89, label: "Bacha y monocomando" },
+        ],
+      },
+      {
+        title: "Cocina",
+        image: images.dc.cocina,
+        hotspots: [
+          { x: 30, y: 53, label: "Anafe doble" },
+          { x: 60, y: 66, label: "Bacha", text: "Con tabla de madera." },
+          { x: 53, y: 44, label: "Monocomando" },
+          { x: 30, y: 17, label: "Alacenas" },
+        ],
+      },
+      {
+        title: "Comedor",
+        image: images.dc.comedor,
+        hotspots: [
+          { x: 66, y: 70, label: "Mesa elevable" },
+          { x: 28, y: 84, label: "Asientos", text: "Tapizados en pana lavable. Se arman como cama secundaria." },
+          { x: 72, y: 42, label: "Ventana" },
+        ],
+      },
+      {
+        title: "Cama",
+        image: images.dc.cama,
+        hotspots: [
+          { x: 40, y: 76, label: "Cama principal", text: "1,40 × 1,95 m." },
+          { x: 22, y: 40, label: "Ventana", text: "Con mosquitero y blackout." },
+          { x: 58, y: 21, label: "Iluminación LED" },
+        ],
+      },
+      {
+        title: "Baño",
+        image: images.dc.bano,
+        hotspots: [
+          { x: 33, y: 28, label: "Calefón de 6 litros", text: "Sin llama piloto." },
+          { x: 85, y: 11, label: "Ducha" },
+          { x: 40, y: 88, label: "Inodoro" },
+          { x: 68, y: 90, label: "Receptáculo de ducha" },
+        ],
+      },
+    ],
+  },
+  "t-350": {
+    exterior: [
+      {
+        title: "Sobre la pick up",
+        image: images.t350.exterior,
+        hotspots: [
+          { x: 16, y: 57, label: "Casco de PRFV", text: "Con alma de poliuretano." },
+          { x: 42, y: 51, label: "Ventanas", text: "Con mosquitero y blackout." },
+          { x: 18, y: 76, label: "Eje trasero", text: "Ahí va apoyado el peso del camper." },
+        ],
+      },
+      {
+        title: "De atrás",
+        image: images.t350.trasera,
+        hotspots: [
+          { x: 78, y: 58, label: "Puerta de acceso", text: "Cerradura con huella digital." },
+          { x: 48, y: 49, label: "Ventana" },
+          { x: 33, y: 56, label: "Casco de PRFV" },
+        ],
+      },
+    ],
+    interior: [
+      {
+        title: "Entrada",
+        image: images.t350.interior,
+        hotspots: [
+          { x: 28, y: 47, label: "Cama principal", text: "1,60 × 1,95 m." },
+          { x: 33, y: 71, label: "Heladera Dometic", text: "80 litros, 12 V a compresor, con freezer." },
+          { x: 62, y: 68, label: "Mesa", text: "Sobre soporte tipo Lagun." },
+          { x: 78, y: 40, label: "Ventana" },
+        ],
+      },
+      {
+        title: "Cocina",
+        image: images.t350.cocina,
+        hotspots: [
+          { x: 48, y: 53, label: "Anafe doble y bacha Dometic" },
+          { x: 33, y: 72, label: "Heladera Dometic", text: "80 litros." },
+          { x: 45, y: 8, label: "Iluminación LED" },
+        ],
+      },
+      {
+        title: "Cama",
+        image: images.t350.cama,
+        hotspots: [
+          { x: 50, y: 66, label: "Cama principal", text: "1,60 × 1,95 m." },
+          { x: 40, y: 46, label: "Ventanas", text: "Con mosquitero y blackout." },
+          { x: 35, y: 20, label: "Climatizador de techo", text: "Opcional." },
+        ],
+      },
+      {
+        title: "Baño",
+        image: images.t350.bano,
+        hotspots: [
+          { x: 62, y: 28, label: "Calefón de 6 litros" },
+          { x: 35, y: 50, label: "Vanitory" },
+          { x: 75, y: 88, label: "Inodoro eléctrico" },
+        ],
+      },
+    ],
+  },
+};
+
+/* ------------------------------------------------------------------ */
+/* Personalizados                                                       */
+/* ------------------------------------------------------------------ */
+
+export const custom = {
+  title: "Personalizados",
+  lead: "Si lo que necesitás no está en el catálogo, lo diseñamos con vos.",
+  /** Fotos de proyectos especiales: [A confirmar]. Cargar acá cuando lleguen. */
+  projects: [] as { title: string; text: string; image: SiteImage }[],
+  uses: ["Viajes largos", "Fines de semana", "Trabajo", "Overland", "Otro"],
 };
 
 /**
