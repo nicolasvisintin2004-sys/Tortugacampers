@@ -9,7 +9,7 @@ import {
   type SpecKey,
 } from "@/content/site";
 import { messages, whatsappLink } from "@/lib/whatsapp";
-import { ArrowIcon, CheckIcon, ChevronIcon, WhatsAppIcon } from "@/components/icons";
+import { ArrowIcon, CheckIcon, ChevronIcon, DownloadIcon, WhatsAppIcon } from "@/components/icons";
 import { StatusTag } from "@/components/ModelCard";
 import { Blueprint, Pending, Photo, PriceFrom, SectionHead, WithPending } from "@/components/ui";
 import Image from "next/image";
@@ -222,7 +222,19 @@ export function ModelSpecs({ model }: { model: Model }) {
   return (
     <section aria-labelledby="specs-titulo" className="bg-grafito py-8 text-white lg:py-12">
       <div className="wrap lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-        <SectionHead id="specs-titulo" eyebrow={model.name} title="Ficha técnica" />
+        <div>
+          <SectionHead id="specs-titulo" eyebrow={model.name} title="Ficha técnica" />
+          {model.brochure && (
+            <a
+              href={model.brochure}
+              download
+              className="btn btn-white mt-6"
+            >
+              <DownloadIcon size={20} /> Descargar ficha
+              <span className="sr-only"> del {model.name} en PDF</span>
+            </a>
+          )}
+        </div>
 
         <div className="mt-6 lg:mt-0">
           {confirmed.length > 0 && (

@@ -82,6 +82,8 @@ export type Model = {
   optionsNote?: string;
   /** Modelos que se arman por etapas (T-340). `text: null` = [A confirmar]. */
   stages?: { name: string; text: string | Pending }[];
+  /** Folleto del modelo en PDF, dentro de /public. Sin dato, no aparece el botón. */
+  brochure?: string;
 };
 
 /** Punto del recorrido. `x` e `y` son % de la foto (0 = izquierda / arriba). */
@@ -444,7 +446,8 @@ export const models: Model[] = [
     pickups: null,
   },
   {
-    // Fuente: posteo del 6/5/2026 y reel de recorrido del T-350.
+    // Fuente: posteo del 6/5/2026 y reel de recorrido del T-350. Medidas: ficha
+    // técnica del folleto "T-350 inventario completo" (PDF de Tortuga, dic. 2026).
     slug: "t-350",
     name: "T-350",
     line: "Línea T",
@@ -475,17 +478,18 @@ export const models: Model[] = [
     ],
     dryWeightKg: 650,
     specs: {
-      peso: "650 kg",
-      largo: null,
-      ancho: null,
-      alto: null,
+      peso: "650 kg en seco",
+      largo: "3,50 m",
+      ancho: "2,00 m (exterior)",
+      alto: "3,00 m sobre el vehículo",
       plazas: "4 personas",
       agua: "90 L de aguas blancas + 90 L de aguas grises",
       energia: "Panel solar de 380 W + batería de gel de ciclo profundo de 100 Ah",
     },
     extraSpecs: [
       { label: "Cama principal", value: "1,60 × 1,95 m" },
-      { label: "Cama secundaria", value: "Comedor convertible" },
+      { label: "Cama secundaria", value: "0,70 × 1,95 m (comedor convertible)" },
+      { label: "Altura interior", value: "1,95 m" },
       { label: "Ventanas", value: "7, con mosquitero y blackout" },
     ],
     equipment: [
@@ -513,7 +517,7 @@ export const models: Model[] = [
         title: "Descanso",
         items: [
           "Cama principal de 1,60 × 1,95 m",
-          "Comedor que se transforma en cama secundaria",
+          "Comedor que se transforma en cama secundaria de 0,70 × 1,95 m",
           "Colchones y asientos de alta densidad tapizados en pana lavable",
           "Ventanas S4 de doble acrílico con mosquitero y blackout en el marco",
           "Claraboya LED con extractor, ventilador y mosquitero",
@@ -541,6 +545,7 @@ export const models: Model[] = [
       },
     ],
     optionsNote: "Disponibilidad de cada opcional en el T-350 [A confirmar].",
+    brochure: "/folletos/tortuga-campers-t-350.pdf",
     cabins: ["doble"],
     pickups: [
       "Toyota Hilux",
