@@ -6,14 +6,14 @@ const line = getLine("Línea Discover");
 
 export const metadata: Metadata = {
   title: line.name,
-  description: line.intro,
+  description: line.intro ?? line.name,
   alternates: { canonical: line.href },
   openGraph: {
     type: "website",
     locale: "es_AR",
     siteName: site.name,
     title: `${line.name} — ${site.name}`,
-    description: line.intro,
+    description: line.intro ?? line.name,
     url: line.href,
     images: [{ url: "/og/home.jpg", width: 1200, height: 630, alt: site.name }],
   },

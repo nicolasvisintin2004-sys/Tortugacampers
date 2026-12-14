@@ -14,6 +14,7 @@ import { formatNumber, formatPrice } from "@/lib/format";
  * Estado del configurador. Vive en la URL (query params) para que la
  * configuración se pueda compartir:
  *   /configurador/t-350?marca=toyota&pickup=hilux&cabina=doble&op=toldo,calefaccion&paso=3
+ * Sin `paso`, abre en el paso 2 (pick up).
  */
 export type ConfigState = {
   brand: string | null;
@@ -25,6 +26,12 @@ export type ConfigState = {
 };
 
 export const STEPS = ["Modelo", "Pick up", "Opcionales", "Presupuesto"] as const;
+/**
+ * Paso con el que abre /configurador/[modelo]: el modelo ya viene elegido
+ * (desde su página o desde la lista de /configurador), así que se saltea
+ * "Elegí el modelo". Se puede volver a ese paso para cambiarlo.
+ */
+export const FIRST_STEP = 2;
 export const OTHER_BRAND = "otra";
 
 export const parseState = (params: URLSearchParams, modelSlug: string): ConfigState => {
@@ -59,7 +66,8 @@ export const parseState = (params: URLSearchParams, modelSlug: string): ConfigSt
   const cabin: Cabin | null = cabinParam === "simple" || cabinParam === "doble" ? cabinParam : null;
 
   const stepParam = Number(params.get("paso"));
-  const step = Number.isInteger(stepParam) && stepParam >= 1 && stepParam <= STEPS.length ? stepParam : 1;
+  const step =
+    Number.isInteger(stepParam) && stepParam >= 1 && stepParam <= STEPS.length ? stepParam : FIRST_STEP;
 
   return { brand, pickup, cabin, options: [...new Set(options)], step };
 };
@@ -70,7 +78,7 @@ export const serializeState = (state: ConfigState, opts: { withStep?: boolean } 
   if (state.pickup) p.set("pickup", state.pickup);
   if (state.cabin) p.set("cabina", state.cabin);
   if (state.options.length) p.set("op", state.options.join(","));
-  if (opts.withStep !== false && state.step > 1) p.set("paso", String(state.step));
+  if (opts.withStep !== false && state.step !== FIRST_STEP) p.set("paso", String(state.step));
   // Las comas se leen mejor sin codificar y siguen siendo válidas en la query.
   return p.toString().replace(/%2C/g, ",");
 };

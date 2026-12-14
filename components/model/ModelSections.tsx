@@ -4,14 +4,14 @@ import {
   getLine,
   isConfigurable,
   specLabels,
-  type ImageKind,
   type Model,
   type SpecKey,
 } from "@/content/site";
+import { formatPrice } from "@/lib/format";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { ArrowIcon, CheckIcon, ChevronIcon, DownloadIcon, WhatsAppIcon } from "@/components/icons";
 import { StatusTag } from "@/components/ModelCard";
-import { Blueprint, Pending, Photo, PriceFrom, SectionHead, WithPending } from "@/components/ui";
+import { Blueprint, Pending, PriceFrom, SectionHead, WithPending } from "@/components/ui";
 import Image from "next/image";
 
 const listWithY = (items: string[]) =>
@@ -72,12 +72,16 @@ export function ModelHero({ model }: { model: Model }) {
         >
           {model.name}
         </h1>
-        <p className="mt-4 max-w-[34rem] text-xl font-medium leading-snug lg:text-2xl">
-          <WithPending text={model.forWho} />
-        </p>
-        <p className="mt-3 hidden max-w-[34rem] leading-relaxed text-white/75 lg:block">
-          <WithPending text={model.intro} />
-        </p>
+        {model.heroText !== false && (
+          <>
+            <p className="mt-4 max-w-[34rem] text-xl font-medium leading-snug lg:text-2xl">
+              <WithPending text={model.forWho} />
+            </p>
+            <p className="mt-3 hidden max-w-[34rem] leading-relaxed text-white/75 lg:block">
+              <WithPending text={model.intro} />
+            </p>
+          </>
+        )}
 
         <PriceFrom price={model.price} className="mt-6 lg:mt-7" />
         {model.price?.note && (
@@ -86,6 +90,8 @@ export function ModelHero({ model }: { model: Model }) {
           </p>
         )}
 
+        {/* Los modelos por opciones (T-340) no llevan botón acá. */}
+        {(isConfigurable(model) || !model.stages) && (
         <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:gap-3">
           {isConfigurable(model) ? (
             <>
@@ -103,104 +109,23 @@ export function ModelHero({ model }: { model: Model }) {
             </>
           ) : (
             <a
-              href={whatsappLink(model.stages ? messages.stages(model.name) : messages.model(model.name))}
+              href={whatsappLink(messages.model(model.name))}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-yellow"
             >
-              <WhatsAppIcon size={20} /> {model.stages ? "Consultar por etapas" : "Consultar"}
+              <WhatsAppIcon size={20} /> Consultar
             </a>
           )}
         </div>
+        )}
 
         {/* En el celular la bajada va después de los botones, para que el
             llamado a configurar quede a la vista sin scrollear. */}
-        <p className="mt-7 leading-relaxed text-white/75 lg:hidden">
-          <WithPending text={model.intro} />
-        </p>
-      </div>
-    </section>
-  );
-}
-
-/* ---------------- 2. Galería ---------------- */
-
-const kindTitles: Record<ImageKind, string> = {
-  exterior: "Exterior",
-  interior: "Interior",
-  detalle: "Detalles",
-};
-
-export function ModelGallery({ model }: { model: Model }) {
-  // Sin fotos suficientes, la sección no aparece.
-  if (model.gallery.length < 2) return null;
-
-  const groups = (["exterior", "interior", "detalle"] as ImageKind[])
-    .map((kind) => ({ kind, items: model.gallery.filter((img) => img.kind === kind) }))
-    .filter((g) => g.items.length > 0);
-
-  // En desktop todas las fotos forman una sola grilla de 4 columnas;
-  // si la última fila queda incompleta, la cierra un acceso al configurador.
-  const remaining = isConfigurable(model) ? (4 - (model.gallery.length % 4)) % 4 : 0;
-  const spans = ["", "lg:col-span-1", "lg:col-span-2", "lg:col-span-3"];
-
-  return (
-    <section aria-labelledby="galeria-titulo" className="bg-grafito py-8 text-white lg:py-12">
-      <div className="wrap lg:flex lg:items-baseline lg:justify-between">
-        <h2 id="galeria-titulo" className="display text-[clamp(3.25rem,14vw,4rem)] max-lg:mb-10">
-          Galería<span className="sr-only"> del {model.name}</span>
-        </h2>
-        <p className="label hidden text-plata lg:block">{model.gallery.length} fotos</p>
-      </div>
-
-      <div className="space-y-9 lg:mx-auto lg:mt-8 lg:grid lg:max-w-[82.5rem] lg:grid-cols-4 lg:gap-5 lg:space-y-0 lg:px-10">
-        {groups.map((group) => (
-          <div key={group.kind} className="lg:contents">
-            <div className="wrap flex items-baseline justify-between lg:hidden">
-              <h3 className="display text-[2.5rem]">{kindTitles[group.kind]}</h3>
-              <p className="label text-plata">
-                {group.items.length} {group.items.length === 1 ? "foto" : "fotos"}
-              </p>
-            </div>
-            <ul
-              tabIndex={0}
-              aria-label={`Fotos: ${kindTitles[group.kind].toLowerCase()} del ${model.name}`}
-              className="strip mt-5 scroll-pl-5 gap-3 px-5 lg:contents"
-            >
-              {group.items.map((image) => (
-                <li
-                  key={image.src}
-                  className="w-[72vw] max-w-[20rem] shrink-0 snap-start lg:w-auto lg:max-w-none"
-                >
-                  <Photo image={image} sizes="(min-width: 1024px) 23vw, 72vw" className="aspect-[3/4]">
-                    <span
-                      aria-hidden
-                      className="label absolute left-0 top-0 hidden bg-asfalto/85 px-2.5 py-1.5 text-[0.5625rem] text-white lg:block"
-                    >
-                      {kindTitles[group.kind]}
-                    </span>
-                  </Photo>
-                </li>
-              ))}
-              <li aria-hidden className="w-2 shrink-0 lg:hidden" />
-            </ul>
-          </div>
-        ))}
-
-        {remaining > 0 && (
-          <Link
-            href={`/configurador/${model.slug}`}
-            className={`chamfer-lg group hidden flex-col justify-between bg-amarillo p-6 text-asfalto transition-colors hover:bg-[#f7f0a0] lg:flex ${spans[remaining]}`}
-          >
-            <span className="label">Siguiente paso</span>
-            <span>
-              <span className="display block text-[3rem]">Armá tu {model.name}</span>
-              <span className="mt-4 flex items-center gap-2 font-display text-xl font-bold uppercase tracking-wide">
-                Abrir el configurador
-                <ArrowIcon className="transition-transform group-hover:translate-x-1" />
-              </span>
-            </span>
-          </Link>
+        {model.heroText !== false && (
+          <p className="mt-7 leading-relaxed text-white/75 lg:hidden">
+            <WithPending text={model.intro} />
+          </p>
         )}
       </div>
     </section>
@@ -217,7 +142,9 @@ export function ModelSpecs({ model }: { model: Model }) {
       .map((k) => ({ label: specLabels[k], value: model.specs[k] as string })),
     ...model.extraSpecs,
   ];
-  const pending = keys.filter((k) => model.specs[k] === null).map((k) => specLabels[k].toLowerCase());
+  const pending = model.specsComplete
+    ? []
+    : keys.filter((k) => model.specs[k] === null).map((k) => specLabels[k].toLowerCase());
 
   return (
     <section aria-labelledby="specs-titulo" className="bg-grafito py-8 text-white lg:py-12">
@@ -269,6 +196,27 @@ export function ModelSpecs({ model }: { model: Model }) {
               </a>
             </div>
           )}
+
+          {model.specsNote && (
+            <p className="mt-6 max-w-2xl text-[1.0625rem] leading-relaxed text-white/80">{model.specsNote}</p>
+          )}
+
+          {model.extras && model.extras.length > 0 && (
+            <ul className="mt-6 space-y-2.5 border-t border-white/15 pt-5">
+              {model.extras.map((extra) => (
+                <li key={extra.name} className="flex gap-2.5 leading-relaxed text-white/80">
+                  <span aria-hidden className="font-display text-xl font-bold leading-none text-amarillo">
+                    *
+                  </span>
+                  <span>
+                    <span className="font-semibold text-white">Opcional {extra.name.charAt(0).toLowerCase() + extra.name.slice(1)}</span>
+                    <span className="nums font-semibold text-amarillo"> {formatPrice(extra.price)}</span>
+                    {extra.detail && <span className="block text-[0.9375rem] text-white/70">{extra.detail}</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </section>
@@ -278,6 +226,7 @@ export function ModelSpecs({ model }: { model: Model }) {
 /* ---------------- 4. Equipamiento de serie ---------------- */
 
 export function ModelEquipment({ model }: { model: Model }) {
+  if (model.hideEquipment) return null;
   return (
     <section aria-labelledby="equipamiento-titulo" className="bg-plomo py-8 text-white lg:py-12">
       <div className="wrap">
@@ -306,10 +255,7 @@ export function ModelEquipment({ model }: { model: Model }) {
                   <details key={group.title} open={i === 0} className="group border-b border-white/15">
                     <summary className="flex min-h-[4rem] items-center justify-between gap-4 py-3">
                       <span className="display text-[1.75rem]">{group.title}</span>
-                      <span className="flex items-center gap-3">
-                        <span className="nums text-sm text-plata">{group.items.length}</span>
-                        <ChevronIcon className="transition-transform duration-300 group-open:rotate-180" />
-                      </span>
+                      <ChevronIcon className="shrink-0 transition-transform duration-300 group-open:rotate-180" />
                     </summary>
                     <ul className="space-y-2.5 pb-6 pr-4">
                       {group.items.map((item) => (
@@ -346,11 +292,7 @@ export function ModelStages({ model }: { model: Model }) {
   return (
     <section aria-labelledby="etapas-titulo" className="bg-plomo py-8 text-white lg:py-12">
       <div className="wrap lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
-        <SectionHead id="etapas-titulo" eyebrow={`${model.stages.length} etapas`} title="Armalo a tu ritmo">
-          <p>
-            Se vende semi-terminado y se completa por etapas, de manera progresiva con tu presupuesto.
-          </p>
-        </SectionHead>
+        <SectionHead id="etapas-titulo" title="Armalo a tu ritmo" />
         <ol className="mt-6 border-t-2 border-amarillo lg:mt-0">
           {model.stages.map((stage, i) => (
             <li
@@ -361,7 +303,14 @@ export function ModelStages({ model }: { model: Model }) {
                 {i + 1}
               </span>
               <div className="pt-1">
-                <h3 className="display text-[1.875rem]">{stage.name}</h3>
+                <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                  <h3 className="display text-[1.875rem]">{stage.name}</h3>
+                  {stage.price !== undefined && (
+                    <p className="nums font-display text-[1.875rem] font-bold leading-none text-amarillo">
+                      {formatPrice(stage.price)}
+                    </p>
+                  )}
+                </div>
                 <p className="mt-1.5 leading-relaxed text-white/75">
                   {stage.text ?? (
                     <>
@@ -386,19 +335,20 @@ export function ModelCta({ model }: { model: Model }) {
       <section className="border-t border-white/10 bg-grafito py-8 text-white lg:py-12">
         <div className="wrap flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
           <div>
-            <p className="label text-plata">Siguiente paso</p>
-            <h2 className="display mt-3 text-[clamp(3.25rem,14vw,6.5rem)]">Consultanos por el {model.name}</h2>
+            <h2 className="display text-[clamp(3.25rem,14vw,6.5rem)]">
+              Consultanos por el modelo {model.name}
+            </h2>
             <p className="mt-4 max-w-lg text-[1.0625rem] text-white/75">
-              Escribinos y te pasamos el detalle y el presupuesto por WhatsApp.
+              Presioná el botón y te enviamos toda la info en formato PDF por WhatsApp.
             </p>
           </div>
           <a
-            href={whatsappLink(model.stages ? messages.stages(model.name) : messages.model(model.name))}
+            href={whatsappLink(messages.moreInfo(model.name))}
             target="_blank"
             rel="noopener noreferrer"
             className="btn btn-yellow shrink-0"
           >
-            <WhatsAppIcon size={20} /> Escribinos
+            <WhatsAppIcon size={20} /> Quiero más info
           </a>
         </div>
       </section>

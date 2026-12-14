@@ -12,7 +12,7 @@ export function Footer() {
           <Logo className="h-14 w-auto lg:h-[4.5rem]" />
           <p className="mt-6 max-w-sm text-white/70">{site.description}</p>
           <Link href="/configurador" className="btn btn-yellow mt-6">
-            Armá el tuyo
+            Equipalo a tu gusto
           </Link>
         </div>
 

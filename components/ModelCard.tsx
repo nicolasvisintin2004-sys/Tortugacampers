@@ -3,6 +3,7 @@ import { isConfigurable, type Model } from "@/content/site";
 import { cx } from "@/lib/format";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/icons";
+import { CardSlideshow } from "@/components/CardSlideshow";
 import { Blueprint, Pending, Photo, PriceFrom, WithPending } from "@/components/ui";
 
 export function StatusTag({ model, className }: { model: Model; className?: string }) {
@@ -47,14 +48,27 @@ export function NoPhoto({ model, className }: { model: Model; className?: string
   );
 }
 
-/** Tarjeta de modelo disponible: foto, para quién es, precio y dos acciones. */
+/** Tarjeta de modelo disponible: nombre, foto, para quién es, precio y dos acciones. */
 export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
   const href = `/modelos/${model.slug}`;
   const configurable = isConfigurable(model);
+  // Todos los modelos con más de una foto la van pasando; el T-340 lleva una sola.
+  const slides = model.stages
+    ? []
+    : (model.cardPhotos ?? model.gallery.filter((img) => img.kind === "exterior").slice(0, 5));
   return (
     <article className="flex h-full flex-col">
+      {/* El nombre va arriba de la foto. */}
+      <h3 className="display mb-4 text-[3.5rem] lg:text-[4rem]">
+        <Link href={href} className="hover:text-amarillo">
+          {model.name}
+        </Link>
+      </h3>
+
       <Link href={href} className="group relative block" tabIndex={-1} aria-hidden>
-        {model.hero ? (
+        {slides.length > 1 ? (
+          <CardSlideshow images={slides} sizes={sizes} className="aspect-[4/5]" />
+        ) : model.hero ? (
           <Photo image={model.hero} sizes={sizes} className="aspect-[4/5]" />
         ) : (
           <NoPhoto model={model} className="aspect-[16/11] md:aspect-[4/5]" />
@@ -63,12 +77,7 @@ export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
       </Link>
 
       <div className="flex flex-1 flex-col pt-5">
-        <h3 className="display text-[3.5rem] lg:text-[4rem]">
-          <Link href={href} className="hover:text-amarillo">
-            {model.name}
-          </Link>
-        </h3>
-        <p className="mt-3 text-[1.0625rem] leading-snug text-white/75">
+        <p className="text-[1.0625rem] leading-snug text-white/75">
           <WithPending text={model.forWho} />
         </p>
         <PriceFrom price={model.price} className="mt-4" />
@@ -83,7 +92,7 @@ export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
             </Link>
           ) : (
             <a
-              href={whatsappLink(model.stages ? messages.stages(model.name) : messages.model(model.name))}
+              href={whatsappLink(model.stages ? messages.moreInfo(model.name) : messages.model(model.name))}
               target="_blank"
               rel="noopener noreferrer"
               className="btn btn-graphite !bg-pizarra"

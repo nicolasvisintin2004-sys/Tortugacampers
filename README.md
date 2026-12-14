@@ -1,6 +1,6 @@
 # Tortuga Campers — demo de sitio
 
-Demo para Tortuga Campers hecha por Visintin Studio. No es una landing: es un sitio en partes, con una página por línea (Línea T y Línea Discover), una por modelo con recorrido de fotos, Personalizados, Exposiciones (con las reseñas), Preguntas frecuentes y un configurador por modelo que arma el presupuesto y lo manda por WhatsApp.
+Demo para Tortuga Campers hecha por Visintin Studio. No es una landing: es un sitio en partes, con una página por línea (Línea Tortuga y Línea Discover), una por modelo con galería de fotos, Personalizados, Exposiciones (con las reseñas), Preguntas frecuentes y un configurador por modelo que arma el presupuesto y lo manda por WhatsApp.
 
 Colores: paleta "Plano" (gris grafito con amarillo) en todo el sitio. El configurador es la excepción y queda en negro y amarillo.
 

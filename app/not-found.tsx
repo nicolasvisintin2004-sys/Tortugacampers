@@ -15,8 +15,8 @@ export default function NotFound() {
           <Link href="/" className="btn btn-yellow">
             Ir al inicio
           </Link>
-          <Link href="/linea-t" className="btn btn-graphite !bg-pizarra">
-            Ver la línea T
+          <Link href="/linea-tortuga" className="btn btn-graphite !bg-pizarra">
+            Ver la Línea Tortuga
           </Link>
         </div>
       </div>

@@ -17,8 +17,8 @@ export const messages = {
   model: (name: string) => `Hola Tortuga, quiero más información del ${name}.`,
   notify: (name: string) =>
     `Hola Tortuga, avisame cuando salga el ${name}. Quiero enterarme antes que nadie.`,
-  stages: (name: string) =>
-    `Hola Tortuga, quiero saber cómo son las etapas del ${name} y qué incluye cada una.`,
+  moreInfo: (name: string) =>
+    `Hola Tortuga, quiero más info del ${name}. ¿Me mandan toda la información en PDF?`,
   custom: "Hola Tortuga, quiero consultarles por un proyecto personalizado.",
   review: "Hola Tortuga, ya viajo con mi camper y quiero dejarles mi reseña.",
   visit: "Hola Tortuga, quiero coordinar una visita a la fábrica.",

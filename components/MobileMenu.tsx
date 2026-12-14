@@ -81,7 +81,7 @@ export function MobileMenu() {
           </ul>
 
           <Link href="/configurador" className="btn btn-yellow mt-8 w-full">
-            Armá el tuyo <ArrowIcon />
+            Equipalo a tu gusto <ArrowIcon />
           </Link>
 
           <div className="mt-auto flex flex-col gap-1 pt-10">

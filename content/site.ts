@@ -18,6 +18,8 @@
 /* ------------------------------------------------------------------ */
 
 export type Pending = null;
+import { driveGalleries, eventGalleries } from "@/content/photos";
+
 export const A_CONFIRMAR = "[A confirmar]";
 
 export type ImageKind = "exterior" | "interior" | "detalle";
@@ -80,16 +82,28 @@ export type Model = {
   pickupsNote?: string;
   /** Aclaración sobre los opcionales en el configurador de este modelo. */
   optionsNote?: string;
-  /** Modelos que se arman por etapas (T-340). `text: null` = [A confirmar]. */
-  stages?: { name: string; text: string | Pending }[];
+  /** Modelos que se arman de a poco (T-340): opciones de equipamiento inicial. */
+  stages?: { name: string; text: string | Pending; price?: number }[];
+  /** Sin texto debajo del nombre en la portada del modelo. */
+  heroText?: false;
+  /** La ficha técnica muestra solo los datos cargados, sin la línea de pendientes. */
+  specsComplete?: true;
+  /** Texto debajo de la ficha técnica. */
+  specsNote?: string;
+  /** Opcionales con precio que se listan con asterisco debajo de la ficha. */
+  extras?: { name: string; detail?: string; price: number }[];
+  /** Sin la sección "Equipamiento de serie". */
+  hideEquipment?: true;
+  /**
+   * Fotos que van pasando en la tarjeta del modelo. Sin dato, la tarjeta usa
+   * las primeras fotos de exterior de la galería (salvo los modelos por
+   * opciones, como el T-340, que llevan una sola foto).
+   */
+  cardPhotos?: SiteImage[];
   /** Folleto del modelo en PDF, dentro de /public. Sin dato, no aparece el botón. */
   brochure?: string;
 };
 
-/** Punto del recorrido. `x` e `y` son % de la foto (0 = izquierda / arriba). */
-export type Hotspot = { x: number; y: number; label: string; text?: string };
-export type TourStop = { title: string; image: SiteImage; hotspots: Hotspot[] };
-export type Tour = { exterior: TourStop[]; interior: TourStop[] };
 
 export type OptionCategoryId = "energia" | "confort" | "bano" | "exterior" | "pickup";
 
@@ -139,9 +153,12 @@ export const site = {
   shortName: "Tortuga",
   /** Frase que usan en sus posteos del Discover DC. */
   tagline: "Donde termina el asfalto, empieza la aventura.",
-  /** Bio de Instagram. */
+  /** Descripción de la portada (texto de Martín, diciembre 2026). */
   description:
-    "Diseñamos y fabricamos campers off road para tu pick up, con materiales ultralivianos de uso náutico y equipamiento Dometic y Victron Energy.",
+    "Diseñamos y fabricamos campers técnicos pensados para aprovechar al máximo las ventajas de tu pick up. Utilizamos materiales ultralivianos y náuticos, como paneles sándwich, PRFV y refuerzos estructurales ubicados estratégicamente, para lograr la mejor combinación entre peso y durabilidad.",
+  /** Segundo párrafo de la portada. */
+  focus:
+    "Nos enfocamos principalmente en la correcta distribución del peso y el centro de gravedad para que disfrutes plenamente la experiencia de viajar.",
   /** Cómo define Martín la marca (mensaje directo, noviembre 2026). */
   positioning:
     "Hacemos proyectos especiales y campers fijos o desmontables, solo para pick ups doble o simple cabina, buscando el centro de gravedad óptimo en cada modelo.",
@@ -411,36 +428,60 @@ export const specLabels: Record<SpecKey, string> = {
 
 export const models: Model[] = [
   {
-    // Lo contó Martín en la reunión del 1/12/2026: se vende semi-terminado y
-    // se completa en 3 etapas. Qué incluye cada etapa, medidas y precio: [A confirmar].
+    // Textos, opciones, precios y ficha: mensaje de Martín del 12/9/2026.
     slug: "t-340",
     name: "T-340",
-    line: "Línea T",
+    line: "Línea Tortuga",
     status: "disponible",
-    statusLabel: "Por etapas",
+    statusLabel: "Disponible",
     forWho:
-      "El que se arma por etapas: te lo llevás semi-terminado y lo vas completando a medida que tu presupuesto lo permite.",
-    intro:
-      "Tres etapas, una después de la otra. Arrancás con el camper semi-terminado y le sumás el resto cuando quieras, sin hacer toda la inversión de entrada.",
-    price: null,
+      "Sabemos que cada viaje es distinto y cada sueño tiene su propio ritmo. Por eso, te ofrecemos tres opciones de equipamiento inicial para que salgas a la ruta desde el día 0 y lo vayas armando a tu medida, según tu presupuesto y lo que realmente necesites en el camino.",
+    intro: "",
+    heroText: false,
+    price: { amount: 14980, status: "publicado" },
+    // Va una sola foto: el render del T-340 que tiene que confirmar Martín.
     hero: null,
     gallery: [],
-    dryWeightKg: null,
+    dryWeightKg: 330,
     specs: {
-      peso: null,
-      largo: null,
-      ancho: null,
-      alto: null,
+      peso: "330 kg",
+      largo: "3,40 m",
+      ancho: "2,00 m",
+      alto: "3,00 m sobre el vehículo",
       plazas: null,
       agua: null,
       energia: null,
     },
-    extraSpecs: [],
+    extraSpecs: [{ label: "Altura interior", value: "1,95 m" }],
+    specsComplete: true,
+    specsNote:
+      "Estructura autoportante fabricada íntegramente en panel sándwich importado PRFV 2,5 mm + PIR + PRFV 2,5 mm, de 60 mm y 30 mm de espesor, con refuerzos internos ubicados en puntos estratégicos. + Liviano + acústico + térmico + resistente e ignífugo.",
+    extras: [
+      {
+        name: "Ventanas importadas",
+        detail: "Doble acrílico, mosquitero y blackout incorporados en el marco.",
+        price: 980,
+      },
+      { name: "Pintura exterior epoxy, color a elección", price: 980 },
+    ],
+    hideEquipment: true,
     equipment: [],
     stages: [
-      { name: "Etapa 1", text: null },
-      { name: "Etapa 2", text: null },
-      { name: "Etapa 3", text: null },
+      {
+        name: "Opción 1",
+        text: "Camper, puerta importada con mosquitero, 4 patas mecánicas e instalación de tubos de cableado.",
+        price: 14980,
+      },
+      {
+        name: "Opción 2",
+        text: "Camper, puerta importada con mosquitero, 4 patas mecánicas, instalación de tubos de cableado e instalación de 4 ventanas de vidrio templado con mosquitero: 2 de 600 × 300 mm y 2 de 800 × 500 mm.",
+        price: 15570,
+      },
+      {
+        name: "Opción 3",
+        text: "Camper, puerta importada con mosquitero, 4 patas mecánicas, instalación de tubos de cableado, instalación de 4 ventanas de vidrio templado con mosquitero (2 de 600 × 300 mm y 2 de 800 × 500 mm), módulo de baño completo, claraboya LED y extractor.",
+        price: 16740,
+      },
     ],
     cabins: null,
     pickups: null,
@@ -450,7 +491,7 @@ export const models: Model[] = [
     // técnica del folleto "T-350 inventario completo" (PDF de Tortuga, dic. 2026).
     slug: "t-350",
     name: "T-350",
-    line: "Línea T",
+    line: "Línea Tortuga",
     status: "disponible",
     statusLabel: "Disponible",
     forWho:
@@ -463,19 +504,8 @@ export const models: Model[] = [
       note: "Precio publicado en Instagram. Vigencia [A confirmar].",
     },
     hero: images.t350.exterior,
-    gallery: [
-      images.t350.exterior,
-      images.t350.trasera,
-      images.t350.interior,
-      images.t350.cocina,
-      images.t350.comedor,
-      images.t350.cama,
-      images.t350.bano,
-      images.t350.cabover,
-      images.t350.heladera,
-      images.t350.mesa,
-      images.t350.duchador,
-    ],
+    cardPhotos: [3, 15, 2, 16, 1].map((n) => driveGalleries["t-350"][n - 1]),
+    gallery: driveGalleries["t-350"],
     dryWeightKg: 650,
     specs: {
       peso: "650 kg en seco",
@@ -562,7 +592,7 @@ export const models: Model[] = [
     // Sin material ni ficha todavía: todo [A confirmar].
     slug: "t-380",
     name: "T-380",
-    line: "Línea T",
+    line: "Línea Tortuga",
     status: "disponible",
     statusLabel: "Disponible",
     forWho:
@@ -570,8 +600,9 @@ export const models: Model[] = [
     intro:
       "Mismo método constructivo que toda la línea: casco de PRFV con alma de poliuretano, equipamiento Dometic y energía Victron. Ficha técnica [A confirmar].",
     price: { amount: 30000, status: "ejemplo" },
-    hero: null,
-    gallery: [],
+    hero: { ...driveGalleries["t-380"][0], alt: "T-380 sobre una Toyota Hilux blanca, en la nieve." },
+    cardPhotos: [1, 3, 4, 5, 7].map((n) => driveGalleries["t-380"][n - 1]),
+    gallery: driveGalleries["t-380"],
     dryWeightKg: null,
     specs: {
       peso: null,
@@ -606,23 +637,8 @@ export const models: Model[] = [
       note: "Valor de lista con equipamiento de serie. Tray de carga completo: USD 5.200 aparte. Valores + IVA en caso de ser facturados.",
     },
     hero: images.dc.exterior,
-    gallery: [
-      images.dc.exterior,
-      images.dc.frente,
-      images.dc.perfil,
-      images.dc.modulo,
-      images.dc.tray,
-      images.dc.interior,
-      images.dc.cocina,
-      images.dc.cama,
-      images.dc.camaPrincipal,
-      images.dc.comedor,
-      images.dc.camaSecundaria,
-      images.dc.bano,
-      images.dc.banoPuerta,
-      images.dc.victron,
-      images.dc.trasera,
-    ],
+    cardPhotos: [3, 12, 18, 11, 13].map((n) => driveGalleries["discover-dc"][n - 1]),
+    gallery: driveGalleries["discover-dc"],
     dryWeightKg: 790,
     specs: {
       peso: "790 kg en seco",
@@ -766,7 +782,8 @@ export const models: Model[] = [
 export const availableModels = models.filter((m) => m.status !== "proximamente");
 export const upcomingModels = models.filter((m) => m.status === "proximamente");
 /** Los que tienen configurador: disponibles y con precio base cargado. */
-export const configurableModels = availableModels.filter((m) => m.price !== null);
+// El T-340 se consulta por opciones: no entra al configurador.
+export const configurableModels = availableModels.filter((m) => m.price !== null && !m.stages);
 export const isConfigurable = (m: Model) => configurableModels.some((c) => c.slug === m.slug);
 export const getModel = (slug: string) => models.find((m) => m.slug === slug);
 
@@ -781,27 +798,27 @@ export const advantages: {
 }[] = [
   {
     title: "El peso va sobre el eje trasero",
-    text: "La distribución del peso está ubicada sobre el eje trasero del vehículo: mejor manejo y estabilidad, sin necesidad de reforzar la suspensión.",
+    text: "A diferencia de otros modelos, la distribución de peso de nuestros campers está ubicada estratégicamente sobre el eje trasero del vehículo, brindando mejor sensación de manejo tanto en caminos de asfalto como fuera de ruta (off road).",
     image: images.dc.perfil,
   },
   {
-    title: "Casco de PRFV con alma de poliuretano",
-    text: "Estructura de plástico reforzado con fibra de vidrio con alma de poliuretano: solidez y perfecta aislación térmica, tanto en frío como en calor.",
+    title: "Estructura de última tecnología",
+    text: "Célula íntegramente fabricada en panel sándwich importado de 60 y 30 mm de espesor, con interior de PIR (poliisocianurato) y refuerzos internos ubicados estratégicamente, con propiedades acústicas, térmicas, ignífugas y estructurales. Garantiza solidez y perfecta aislación térmica, tanto en temperaturas elevadas como bajo cero.",
     image: images.dc.letras,
   },
   {
-    title: "Ventanas, heladera, anafe y bacha Dometic",
-    text: "Todos esos componentes son marca Dometic, referente mundial en equipamiento de motorhomes y embarcaciones.",
+    title: "Equipamiento de primeras marcas",
+    text: "Utilizamos accesorios en el equipamiento de serie o adicionales de primeras marcas como Dometic y Victron Energy, con garantía internacional, servicio técnico y de posventa.",
     image: images.t350.cocina,
   },
   {
-    title: "Energía solar Victron Energy",
-    text: "Instalación eléctrica y energía solar con materiales y accesorios Victron Energy, con garantía de 5 años y monitoreo de la carga a distancia por Bluetooth.",
+    title: "Energía renovable 100 % autónoma",
+    text: "Nuestros campers son 100 % autónomos, con baterías independientes del vehículo, paneles solares, reguladores de carga y cargadores de 220 V o con el alternador del vehículo en marcha. Todo esto garantiza autonomía y autosuficiencia estés donde estés.",
     image: images.dc.victron,
   },
   {
     title: "Interiores con terminaciones premium",
-    text: "Herrajes de cierre suave, cerraduras push lock y cantos ABS de 2 mm en todo el mobiliario.",
+    text: "En Tortuga Campers nos ocupamos de cada detalle. Por eso nuestros interiores están fabricados con materiales y terminaciones premium, con herrajes de cierre suave, cerraduras push lock y cantos ABS de 2 mm en todo el mobiliario.",
     image: images.dc.comedor,
   },
 ];
@@ -817,10 +834,10 @@ export const commonEquipment: string[] = [
 ];
 
 export const trustStrip: string[] = [
-  "PRFV con alma de poliuretano",
-  "Dometic",
+  "Únicos campers del mercado fabricados íntegramente en panel sándwich",
+  "Equipamiento de primeras marcas",
   "Victron Energy",
-  "Fijos o desmontables",
+  "Dometic",
 ];
 
 /* ------------------------------------------------------------------ */
@@ -1084,26 +1101,26 @@ export const timeframes = [
 /* Proceso, exposiciones, FAQ                                            */
 /* ------------------------------------------------------------------ */
 
-export const workSteps: { title: string; text: string; time: string | Pending }[] = [
+export const workSteps: { title: string; text: string }[] = [
   {
     title: "Elegís y configurás",
-    text: "Elegís el modelo para tu pick up y le sumás los opcionales que quieras. Ves el número en el momento.",
-    time: "5 minutos, desde el celular",
+    text: "Dependiendo del tipo de uso que le vas a dar, la cantidad de personas que van a viajar y la autonomía que necesitás, tenemos diferentes opciones para ofrecerte.",
   },
   {
     title: "Presupuesto",
-    text: "Nos mandás tu configuración por WhatsApp. La revisamos con vos y te pasamos el presupuesto final.",
-    time: null,
+    text: "Una vez definido el modelo, además del equipamiento de serie podés agregarle diferentes opcionales, dependiendo de tus gustos, necesidades y presupuesto.",
   },
   {
     title: "Fabricación",
-    text: "Fabricamos tu camper: casco de PRFV, carpintería, instalación eléctrica y equipamiento.",
-    time: null,
+    text: "Fabricamos tu camper a medida, con las especificaciones previamente definidas. Los plazos de fabricación varían entre 90 y 120 días.",
   },
   {
     title: "Montaje y entrega",
-    text: "Lo montamos sobre tu pick up, lo probamos con vos y salís andando.",
-    time: null,
+    text: "Una vez terminada la unidad, coordinamos día y horario para que la retires, te explicamos el funcionamiento de cada componente y te entregamos una carpeta con las instrucciones de uso, los manuales del equipamiento y sus respectivas garantías.",
+  },
+  {
+    title: "Servicio de posventa",
+    text: "Cada camper que entregamos cuenta con garantía estructural y servicio de posventa: no solamente comprás una unidad, sino que pasás a ser parte de la familia Tortuga Campers.",
   },
 ];
 
@@ -1115,15 +1132,28 @@ export const onTheRoad = {
       title: "Expo Rodantear 2026",
       text: "Recorrimos la expo y pasamos por el stand de Verzet para ver lo último en tecnología suiza para el baño del camper.",
       // En su posteo del 24/10/2026 aclaran que este año no fueron expositores oficiales.
-      pending: "Ediciones en las que Tortuga expuso [A confirmar].",
+      pending: null,
     },
     {
       title: "Discover DC, el lanzamiento",
       text: "El nuevo modelo se presentó montado sobre una Toyota Hilux con tray de carga.",
       pending: null,
     },
+    {
+      // Fuente: certificado de participación (carpeta EVENTOS del Drive).
+      title: "4x4 Off Road Fest 2025",
+      text: "Expusimos en el segundo 4x4 Off Road Fest de la República Argentina, el 20 de septiembre de 2025 en el Hotel Wyndham Garden Luján.",
+      pending: null,
+    },
+    {
+      // Fuente: fotos del stand (carpeta EVENTOS del Drive).
+      title: "Expo Rodantear 2025",
+      text: "Estuvimos con nuestro stand.",
+      pending: null,
+    },
   ],
-  images: [images.dc.trasera, images.dc.hilux, images.t350.trasera, images.dc.modulo],
+  /** Fotos de cada evento: salen de la carpeta EVENTOS del Drive. */
+  events: eventGalleries,
 };
 
 export type FaqTopic = "pickup" | "camper" | "compra";
@@ -1149,8 +1179,8 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
   {
     q: "¿Necesito papeles o registro especial?",
     topic: "compra",
-    a: "Es una consulta legal que depende de la normativa de tránsito y de tu jurisdicción, así que preferimos no darte una respuesta a medias.",
-    pending: "Respuesta [A confirmar] con Tortuga antes de publicarla.",
+    a: "El T-350 y el T-380 no hay que homologarlos: cuentan como carga y no modifican la caja de la pick up.",
+    pending: "Qué pasa con el T-340 y el Discover DC [A confirmar].",
   },
   {
     q: "¿Se puede desmontar?",
@@ -1162,7 +1192,7 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
     q: "¿Qué trae de serie?",
     topic: "camper",
     a: "El T-350 y el Discover DC traen heladera de 80 litros a compresor, anafe doble con bacha, baño con ducha, calefón de 6 litros, tanques de 90 L de aguas blancas y grises, panel solar con equipos Victron Energy, instalación de 220 V y cuatro patas elevables. El detalle completo está en la página de cada modelo.",
-    pending: "Equipamiento del T-380 y de cada etapa del T-340 [A confirmar].",
+    pending: "Equipamiento del T-380 [A confirmar].",
   },
   {
     q: "¿De qué está hecho?",
@@ -1183,8 +1213,7 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
   {
     q: "¿Cuáles son los plazos de entrega?",
     topic: "compra",
-    a: "Depende del modelo y de cómo lo configures. A veces hay unidades disponibles para entrega inmediata: escribinos y te decimos qué hay hoy.",
-    pending: "Plazo de fabricación [A confirmar].",
+    a: "Los plazos de fabricación varían entre 90 y 120 días. A veces hay unidades disponibles para entrega inmediata: escribinos y te decimos qué hay hoy.",
   },
   {
     q: "¿Cuáles son las formas de pago?",
@@ -1208,14 +1237,12 @@ export const modelLines: { name: string; models: Model[] }[] = models.reduce<
 export const lines: {
   name: string;
   href: string;
-  /** Bajada de la página de la línea. */
-  intro: string;
+  /** Bajada de la página de la línea. Sin bajada, la página empieza con los modelos. */
+  intro?: string;
 }[] = [
   {
-    name: "Línea T",
-    href: "/linea-t",
-    intro:
-      "Tres campers con el peso sobre el eje trasero. El T-340 se arma por etapas; el T-350 y el T-380 salen completamente equipados y se pueden personalizar.",
+    name: "Línea Tortuga",
+    href: "/linea-tortuga",
   },
   {
     name: "Línea Discover",
@@ -1229,169 +1256,12 @@ export const getLine = (name: string) => lines.find((l) => l.name === name)!;
 
 /** Menú principal. */
 export const nav: { label: string; short?: string; href: string }[] = [
-  { label: "Línea T", href: "/linea-t" },
+  { label: "Línea Tortuga", href: "/linea-tortuga" },
   { label: "Línea Discover", href: "/linea-discover" },
   { label: "Personalizados", href: "/personalizados" },
   { label: "Exposiciones", href: "/exposiciones" },
   { label: "Preguntas frecuentes", short: "Preguntas", href: "/preguntas-frecuentes" },
 ];
-
-/* ------------------------------------------------------------------ */
-/* Recorridos: fotos con puntos                                         */
-/* ------------------------------------------------------------------ */
-
-/**
- * RECORRIDOS
- * Cada parada es una foto con puntos. `x` e `y` son el % de la foto donde
- * va el punto (0,0 = arriba a la izquierda). Para sumar un punto alcanza
- * con agregar una línea. Los nombres salen del equipamiento de cada modelo.
- */
-export const tours: Record<string, Tour> = {
-  "discover-dc": {
-    exterior: [
-      {
-        title: "Sobre la pick up",
-        image: images.dc.exterior,
-        hotspots: [
-          { x: 40, y: 37, label: "Carrocería de panel sándwich", text: "PRFV + poliuretano + PRFV." },
-          { x: 13, y: 33, label: "Ventanas S4 de doble acrílico", text: "Con mosquitero y blackout en el marco." },
-          { x: 13, y: 54, label: "Tray de carga", text: "La base sobre la que va el módulo." },
-        ],
-      },
-      {
-        title: "De perfil",
-        image: images.dc.perfil,
-        hotspots: [
-          { x: 32, y: 56.5, label: "Eje trasero", text: "Ahí va apoyado el peso del camper." },
-          { x: 25, y: 53, label: "Tray de carga" },
-          { x: 9.2, y: 57, label: "Patas elevables" },
-        ],
-      },
-      {
-        title: "Desmontado",
-        image: images.dc.modulo,
-        hotspots: [
-          { x: 40, y: 38, label: "Panel solar de 420 W" },
-          { x: 63, y: 43, label: "Ventanas S4 de doble acrílico" },
-          { x: 48, y: 50, label: "Carrocería de panel sándwich" },
-          { x: 64, y: 76, label: "4 patas elevables", text: "El módulo queda parado solo." },
-        ],
-      },
-    ],
-    interior: [
-      {
-        title: "Entrada",
-        image: images.dc.interior,
-        hotspots: [
-          { x: 60, y: 11, label: "Claraboya LED", text: "Con extractor, ventilador y mosquitero." },
-          { x: 25, y: 66, label: "Cama principal", text: "1,40 × 1,95 m." },
-          { x: 30, y: 47, label: "Ventana", text: "Con mosquitero y blackout." },
-          { x: 58, y: 77, label: "Anafe doble" },
-          { x: 70, y: 89, label: "Bacha y monocomando" },
-        ],
-      },
-      {
-        title: "Cocina",
-        image: images.dc.cocina,
-        hotspots: [
-          { x: 30, y: 53, label: "Anafe doble" },
-          { x: 60, y: 66, label: "Bacha", text: "Con tabla de madera." },
-          { x: 53, y: 44, label: "Monocomando" },
-          { x: 30, y: 17, label: "Alacenas" },
-        ],
-      },
-      {
-        title: "Comedor",
-        image: images.dc.comedor,
-        hotspots: [
-          { x: 66, y: 70, label: "Mesa elevable" },
-          { x: 28, y: 84, label: "Asientos", text: "Tapizados en pana lavable. Se arman como cama secundaria." },
-          { x: 72, y: 42, label: "Ventana" },
-        ],
-      },
-      {
-        title: "Cama",
-        image: images.dc.cama,
-        hotspots: [
-          { x: 40, y: 76, label: "Cama principal", text: "1,40 × 1,95 m." },
-          { x: 22, y: 40, label: "Ventana", text: "Con mosquitero y blackout." },
-          { x: 58, y: 21, label: "Iluminación LED" },
-        ],
-      },
-      {
-        title: "Baño",
-        image: images.dc.bano,
-        hotspots: [
-          { x: 33, y: 28, label: "Calefón de 6 litros", text: "Sin llama piloto." },
-          { x: 85, y: 11, label: "Ducha" },
-          { x: 40, y: 88, label: "Inodoro" },
-          { x: 68, y: 90, label: "Receptáculo de ducha" },
-        ],
-      },
-    ],
-  },
-  "t-350": {
-    exterior: [
-      {
-        title: "Sobre la pick up",
-        image: images.t350.exterior,
-        hotspots: [
-          { x: 16, y: 57, label: "Casco de PRFV", text: "Con alma de poliuretano." },
-          { x: 42, y: 51, label: "Ventanas", text: "Con mosquitero y blackout." },
-          { x: 18, y: 76, label: "Eje trasero", text: "Ahí va apoyado el peso del camper." },
-        ],
-      },
-      {
-        title: "De atrás",
-        image: images.t350.trasera,
-        hotspots: [
-          { x: 78, y: 58, label: "Puerta de acceso", text: "Cerradura con huella digital." },
-          { x: 48, y: 49, label: "Ventana" },
-          { x: 33, y: 56, label: "Casco de PRFV" },
-        ],
-      },
-    ],
-    interior: [
-      {
-        title: "Entrada",
-        image: images.t350.interior,
-        hotspots: [
-          { x: 28, y: 47, label: "Cama principal", text: "1,60 × 1,95 m." },
-          { x: 33, y: 71, label: "Heladera Dometic", text: "80 litros, 12 V a compresor, con freezer." },
-          { x: 62, y: 68, label: "Mesa", text: "Sobre soporte tipo Lagun." },
-          { x: 78, y: 40, label: "Ventana" },
-        ],
-      },
-      {
-        title: "Cocina",
-        image: images.t350.cocina,
-        hotspots: [
-          { x: 48, y: 53, label: "Anafe doble y bacha Dometic" },
-          { x: 33, y: 72, label: "Heladera Dometic", text: "80 litros." },
-          { x: 45, y: 8, label: "Iluminación LED" },
-        ],
-      },
-      {
-        title: "Cama",
-        image: images.t350.cama,
-        hotspots: [
-          { x: 50, y: 66, label: "Cama principal", text: "1,60 × 1,95 m." },
-          { x: 40, y: 46, label: "Ventanas", text: "Con mosquitero y blackout." },
-          { x: 35, y: 20, label: "Climatizador de techo", text: "Opcional." },
-        ],
-      },
-      {
-        title: "Baño",
-        image: images.t350.bano,
-        hotspots: [
-          { x: 62, y: 28, label: "Calefón de 6 litros" },
-          { x: 35, y: 50, label: "Vanitory" },
-          { x: 75, y: 88, label: "Inodoro eléctrico" },
-        ],
-      },
-    ],
-  },
-};
 
 /* ------------------------------------------------------------------ */
 /* Personalizados                                                       */

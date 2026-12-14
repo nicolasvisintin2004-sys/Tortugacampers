@@ -15,7 +15,9 @@ export function Advantages() {
           id="ventajas-titulo"
           title={
             <>
-              5 ventajas de elegir <span className="whitespace-nowrap">un Tortuga</span>
+              5 ventajas de elegir
+              <br />
+              un Tortuga Campers
             </>
           }
         />
@@ -49,7 +51,7 @@ export function Advantages() {
                 <span className="sr-only">{i + 1}. </span>
                 {item.title}
               </h3>
-              <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/75">{item.text}</p>
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-white/75 lg:text-[0.875rem]">{item.text}</p>
             </li>
           ))}
           <li aria-hidden className="w-1 shrink-0 lg:hidden" />

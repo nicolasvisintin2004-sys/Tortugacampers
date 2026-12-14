@@ -18,12 +18,12 @@ export function Header() {
         <div className="flex items-center gap-1.5 lg:gap-2">
           <Link
             href="/configurador"
-            className="flex h-11 items-center px-2 font-display text-[1.3125rem] font-bold uppercase tracking-wide text-amarillo max-[359px]:hidden lg:hidden"
+            className="flex h-11 items-center whitespace-nowrap px-1.5 font-display text-[1.1875rem] font-bold uppercase tracking-wide text-amarillo max-[374px]:hidden lg:hidden"
           >
-            Armá el tuyo
+            Equipalo a tu gusto
           </Link>
           <Link href="/configurador" className="btn btn-yellow btn-sm hidden lg:inline-flex">
-            Armá el tuyo
+            Equipalo a tu gusto
           </Link>
           <a
             href={whatsappLink(messages.general)}

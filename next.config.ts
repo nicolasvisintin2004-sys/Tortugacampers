@@ -18,6 +18,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // La Línea T pasó a llamarse Línea Tortuga (diciembre 2026).
+  async redirects() {
+    return [{ source: "/linea-t", destination: "/linea-tortuga", permanent: true }];
+  },
 };
 
 export default nextConfig;

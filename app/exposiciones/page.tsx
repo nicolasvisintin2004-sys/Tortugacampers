@@ -3,6 +3,7 @@ import { deliveries, onTheRoad, site } from "@/content/site";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { InstagramIcon, WhatsAppIcon } from "@/components/icons";
 import { Reveal } from "@/components/motion";
+import { PhotoViewer } from "@/components/model/Gallery";
 import { Blueprint, PageHead, Pending, Photo, Value, WithPending } from "@/components/ui";
 
 const description =
@@ -123,20 +124,16 @@ export default function ExposPage() {
             </a>
           </div>
 
-          <Reveal className="mt-6 lg:mt-0">
-            <ul
-              tabIndex={0}
-              aria-label="Fotos de Tortuga Campers"
-              className="strip -mx-5 scroll-pl-5 gap-3 px-5 lg:mx-0 lg:grid lg:grid-cols-2 lg:gap-5 lg:overflow-visible lg:px-0"
-            >
-              {onTheRoad.images.map((image) => (
-                <li key={image.src} className="w-[58vw] max-w-[16rem] shrink-0 snap-start lg:w-auto lg:max-w-none">
-                  <Photo image={image} sizes="(min-width: 1024px) 26vw, 58vw" className="aspect-[9/16] lg:aspect-[4/5]" />
-                </li>
-              ))}
-              <li aria-hidden className="w-2 shrink-0 lg:hidden" />
-            </ul>
-          </Reveal>
+          {/* Fotos de los eventos: una pestaña por evento. */}
+          <div className="mt-6 lg:mt-0">
+            <PhotoViewer
+              groups={onTheRoad.events.map((e) => ({ label: e.name, images: e.images }))}
+              subject="Tortuga Campers"
+              tabsLabel="Evento"
+              stageClassName="lg:h-[min(64svh,36rem)] lg:[--alto:min(64svh,36rem)]"
+              sizes="(min-width: 1024px) 55vw, 100vw"
+            />
+          </div>
         </div>
       </section>
     </>
