@@ -39,6 +39,11 @@ export type Price = {
   /** "publicado": lo publicó Tortuga. "ejemplo": valor de muestra de la demo. */
   status: "publicado" | "ejemplo";
   note?: string;
+  /**
+   * Precio todavía sin definir: tarjetas y página del modelo muestran
+   * [A confirmar] y solo el configurador usa el valor, como ejemplo.
+   */
+  toDefine?: true;
 };
 
 export type Cabin = "simple" | "doble";
@@ -426,6 +431,76 @@ export const specLabels: Record<SpecKey, string> = {
   energia: "Energía",
 };
 
+/**
+ * Equipamiento del T-350 y el T-380 (mensaje de Martín, diciembre 2026).
+ * Entre los dos cambian la cama secundaria y la batería.
+ */
+function lineaTortugaEquipment({
+  secondaryBed,
+  battery,
+}: {
+  secondaryBed: string;
+  battery: string;
+}): Model["equipment"] {
+  return [
+    {
+      title: "Cocina",
+      items: [
+        "Heladera de 80 litros, 12 V a compresor, con freezer",
+        "Mesada con anafe, bacha y monocomando con agua fría y caliente",
+        "Cajones y espacio de guardado",
+        "Garrafa de gas envasado de 3 kg",
+      ],
+    },
+    {
+      title: "Baño y agua",
+      items: [
+        "Ducha y vanitory interior",
+        "Inodoro portátil",
+        "Calefón de 6 litros sin llama piloto",
+        "Bomba de agua de 5 L/min",
+        "Claraboya con extractor y luces LED",
+        "Tanque de aguas blancas de 90 L y de aguas grises de 90 L",
+        "Medidor de niveles de tanques",
+        "Espejo y accesorios de baño",
+      ],
+    },
+    {
+      title: "Descanso",
+      items: [
+        "Cama principal de 1,50 × 1,95 m",
+        "Base de mesa tipo Lagun",
+        `Comedor que se transforma en cama secundaria de ${secondaryBed}`,
+        "Colchones y asientos de alta densidad tapizados en pana lavable",
+        "Piso de PVC de alto tránsito",
+        "Amplias alacenas y lugar de guardado",
+        "Iluminación interior LED",
+      ],
+    },
+    {
+      title: "Instalación eléctrica",
+      items: [
+        "Panel solar de 380 W",
+        "Regulador de carga, cargador inteligente y protector de batería Victron Energy",
+        battery,
+        "Instalación de 220 V con entrada exterior, llaves térmicas y disyuntor",
+        "Cargador USB doble y puerto para Starlink",
+        "Medidor de niveles de tanques y llave de corte general",
+      ],
+    },
+    {
+      title: "Exterior",
+      items: [
+        "Puerta importada con mosquitero",
+        "Pintura exterior epoxi tipo Raptor",
+        "Ventanas elevables con vidrio templado, mosquitero y blackout",
+        "3 reflectores exteriores LED",
+        "4 patas mecánicas elevables",
+      ],
+    },
+  ];
+}
+
 export const models: Model[] = [
   {
     // Textos, opciones, precios y ficha: mensaje de Martín del 12/9/2026.
@@ -489,20 +564,17 @@ export const models: Model[] = [
   {
     // Fuente: posteo del 6/5/2026 y reel de recorrido del T-350. Medidas: ficha
     // técnica del folleto "T-350 inventario completo" (PDF de Tortuga, dic. 2026).
+    // Textos, plazas, camas y equipamiento: mensaje de Martín de diciembre 2026.
     slug: "t-350",
     name: "T-350",
     line: "Línea Tortuga",
     status: "disponible",
     statusLabel: "Disponible",
     forWho:
-      "Completamente equipado y con posibilidad de personalizarlo: 650 kg, cuatro plazas y baño completo.",
-    intro:
-      "Pesa solamente 650 kg y lleva el peso sobre el eje trasero. Cocina Dometic, baño con ducha y energía solar Victron, listo para salir.",
-    price: {
-      amount: 28000,
-      status: "publicado",
-      note: "Precio publicado en Instagram. Vigencia [A confirmar].",
-    },
+      "El modelo T-350 viene completamente equipado, ideal para dos adultos y un menor. Pesa 650 kg bien distribuidos sobre el eje trasero del vehículo. Cocina, baño, cama principal, sector comedor y cama secundaria incluidos, con posibilidad de personalizar y agregar accesorios.",
+    intro: "",
+    // Precio a definir por Martín: el configurador usa este valor como ejemplo.
+    price: { amount: 28000, status: "ejemplo", toDefine: true },
     hero: images.t350.exterior,
     cardPhotos: [3, 15, 2, 16, 1].map((n) => driveGalleries["t-350"][n - 1]),
     gallery: driveGalleries["t-350"],
@@ -512,68 +584,19 @@ export const models: Model[] = [
       largo: "3,50 m",
       ancho: "2,00 m (exterior)",
       alto: "3,00 m sobre el vehículo",
-      plazas: "4 personas",
+      plazas: "2 adultos + 1 menor",
       agua: "90 L de aguas blancas + 90 L de aguas grises",
       energia: "Panel solar de 380 W + batería de gel de ciclo profundo de 100 Ah",
     },
     extraSpecs: [
-      { label: "Cama principal", value: "1,60 × 1,95 m" },
+      { label: "Cama principal", value: "1,50 × 1,95 m" },
       { label: "Cama secundaria", value: "0,70 × 1,95 m (comedor convertible)" },
       { label: "Altura interior", value: "1,95 m" },
-      { label: "Ventanas", value: "7, con mosquitero y blackout" },
     ],
-    equipment: [
-      {
-        title: "Cocina",
-        items: [
-          "Heladera Dometic de 80 litros, 12 V a compresor, con freezer",
-          "Anafe doble, bacha y monocomando Dometic con agua fría y caliente",
-          "Soporte de mesa tipo Lagun",
-          "Garrafa de gas envasado de 3 kg",
-        ],
-      },
-      {
-        title: "Baño y agua",
-        items: [
-          "Ducha y vanitory interior",
-          "Inodoro eléctrico Seaflo con tapa amortiguada",
-          "Calefón de 6 litros sin llama piloto",
-          "Duchador exterior frío-calor",
-          "Bomba de agua de 4,5 L/min",
-          "Tanque de aguas blancas de 90 L y de aguas grises de 90 L",
-        ],
-      },
-      {
-        title: "Descanso",
-        items: [
-          "Cama principal de 1,60 × 1,95 m",
-          "Comedor que se transforma en cama secundaria de 0,70 × 1,95 m",
-          "Colchones y asientos de alta densidad tapizados en pana lavable",
-          "Ventanas S4 de doble acrílico con mosquitero y blackout en el marco",
-          "Claraboya LED con extractor, ventilador y mosquitero",
-          "Iluminación interior LED",
-        ],
-      },
-      {
-        title: "Instalación eléctrica",
-        items: [
-          "Panel solar de 380 W",
-          "Regulador de carga, cargador inteligente y protector de batería Victron Energy",
-          "Batería de gel de ciclo profundo de 100 Ah",
-          "Instalación de 220 V con entrada exterior, llaves térmicas y disyuntor",
-          "Cargador USB doble y puerto para Starlink",
-          "Medidor de niveles de tanques y llave de corte general",
-        ],
-      },
-      {
-        title: "Exterior",
-        items: [
-          "4 patas elevables",
-          "3 reflectores exteriores LED",
-          "Cerradura de puerta con huella digital",
-        ],
-      },
-    ],
+    equipment: lineaTortugaEquipment({
+      secondaryBed: "0,70 × 1,95 m",
+      battery: "Batería de gel de ciclo profundo de 100 Ah",
+    }),
     optionsNote: "Disponibilidad de cada opcional en el T-350 [A confirmar].",
     brochure: "/folletos/tortuga-campers-t-350.pdf",
     cabins: ["doble"],
@@ -589,32 +612,40 @@ export const models: Model[] = [
     ],
   },
   {
-    // Sin material ni ficha todavía: todo [A confirmar].
+    // Textos, ficha y equipamiento: mensaje de Martín de diciembre 2026. Ancho,
+    // alto, agua y altura interior: "igual que el T-350".
     slug: "t-380",
     name: "T-380",
     line: "Línea Tortuga",
     status: "disponible",
     statusLabel: "Disponible",
     forWho:
-      "Completamente equipado y con posibilidad de personalizarlo. Medidas, peso y plazas [A confirmar].",
-    intro:
-      "Mismo método constructivo que toda la línea: casco de PRFV con alma de poliuretano, equipamiento Dometic y energía Victron. Ficha técnica [A confirmar].",
-    price: { amount: 30000, status: "ejemplo" },
+      "El modelo T-380 viene completamente equipado, ideal para dos adultos y dos menores. Pesa 680 kg bien distribuidos sobre el eje trasero del vehículo. Cocina, baño, cama principal, sector comedor y cama secundaria incluidos, con posibilidad de personalizar y agregar accesorios.",
+    intro: "",
+    // Precio a definir por Martín: el configurador usa este valor como ejemplo.
+    price: { amount: 30000, status: "ejemplo", toDefine: true },
     hero: { ...driveGalleries["t-380"][0], alt: "T-380 sobre una Toyota Hilux blanca, en la nieve." },
     cardPhotos: [1, 3, 4, 5, 7].map((n) => driveGalleries["t-380"][n - 1]),
     gallery: driveGalleries["t-380"],
-    dryWeightKg: null,
+    dryWeightKg: 680,
     specs: {
-      peso: null,
-      largo: null,
-      ancho: null,
-      alto: null,
-      plazas: null,
-      agua: null,
-      energia: null,
+      peso: "680 kg en seco",
+      largo: "3,80 m",
+      ancho: "2,00 m (exterior)",
+      alto: "3,00 m sobre el vehículo",
+      plazas: "2 adultos + 2 menores",
+      agua: "90 L de aguas blancas + 90 L de aguas grises",
+      energia: "Panel solar de 380 W + batería de litio de 100 Ah",
     },
-    extraSpecs: [],
-    equipment: [],
+    extraSpecs: [
+      { label: "Cama principal", value: "1,50 × 1,95 m" },
+      { label: "Cama secundaria", value: "0,90 × 1,95 m (comedor convertible)" },
+      { label: "Altura interior", value: "1,95 m" },
+    ],
+    equipment: lineaTortugaEquipment({
+      secondaryBed: "0,90 × 1,95 m",
+      battery: "Batería de litio de 100 Ah",
+    }),
     optionsNote: "Disponibilidad de cada opcional en el T-380 [A confirmar].",
     cabins: null,
     pickups: null,
@@ -823,14 +854,14 @@ export const advantages: {
   },
 ];
 
-/** Lo que es común a todos los modelos (sale de las 5 ventajas). */
+/** Lo que es común a todos los modelos (mensaje de Martín, diciembre 2026). */
 export const commonEquipment: string[] = [
-  "Casco de PRFV con alma de poliuretano",
-  "Peso distribuido sobre el eje trasero",
-  "Ventanas, heladera, anafe y bacha Dometic",
-  "Instalación eléctrica y solar Victron Energy, con 5 años de garantía",
-  "Monitoreo de la carga por Bluetooth",
-  "Herrajes de cierre suave, cerraduras push lock y cantos ABS de 2 mm",
+  "Estructura fabricada en panel sándwich con refuerzos internos",
+  "Peso distribuido sobre el eje trasero del vehículo",
+  "Equipamiento de primeras marcas",
+  "Instalación solar Victron Energy con 5 años de garantía",
+  "Monitoreo de carga a distancia vía Bluetooth",
+  "Herrajes de cierre suave, cerraduras push lock, cantos ABS de 2 mm y terminaciones premium",
 ];
 
 export const trustStrip: string[] = [
@@ -1191,8 +1222,7 @@ export const faq: { q: string; a: string; topic: FaqTopic; pending?: string }[] 
   {
     q: "¿Qué trae de serie?",
     topic: "camper",
-    a: "El T-350 y el Discover DC traen heladera de 80 litros a compresor, anafe doble con bacha, baño con ducha, calefón de 6 litros, tanques de 90 L de aguas blancas y grises, panel solar con equipos Victron Energy, instalación de 220 V y cuatro patas elevables. El detalle completo está en la página de cada modelo.",
-    pending: "Equipamiento del T-380 [A confirmar].",
+    a: "El T-350, el T-380 y el Discover DC traen heladera de 80 litros a compresor, anafe con bacha, baño con ducha, calefón de 6 litros, tanques de 90 L de aguas blancas y grises, panel solar con equipos Victron Energy, instalación de 220 V y cuatro patas elevables. El detalle completo está en la página de cada modelo.",
   },
   {
     q: "¿De qué está hecho?",

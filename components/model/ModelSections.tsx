@@ -72,16 +72,22 @@ export function ModelHero({ model }: { model: Model }) {
         >
           {model.name}
         </h1>
-        {model.heroText !== false && (
-          <>
-            <p className="mt-4 max-w-[34rem] text-xl font-medium leading-snug lg:text-2xl">
+        {model.heroText !== false &&
+          (model.intro ? (
+            <>
+              <p className="mt-4 max-w-[34rem] text-xl font-medium leading-snug lg:text-2xl">
+                <WithPending text={model.forWho} />
+              </p>
+              <p className="mt-3 hidden max-w-[34rem] leading-relaxed text-white/75 lg:block">
+                <WithPending text={model.intro} />
+              </p>
+            </>
+          ) : (
+            // Sin bajada aparte: la descripción larga va como texto corrido.
+            <p className="mt-5 hidden max-w-[36rem] text-lg leading-relaxed text-white/85 lg:block">
               <WithPending text={model.forWho} />
             </p>
-            <p className="mt-3 hidden max-w-[34rem] leading-relaxed text-white/75 lg:block">
-              <WithPending text={model.intro} />
-            </p>
-          </>
-        )}
+          ))}
 
         <PriceFrom price={model.price} className="mt-6 lg:mt-7" />
         {model.price?.note && (
@@ -124,7 +130,7 @@ export function ModelHero({ model }: { model: Model }) {
             llamado a configurar quede a la vista sin scrollear. */}
         {model.heroText !== false && (
           <p className="mt-7 leading-relaxed text-white/75 lg:hidden">
-            <WithPending text={model.intro} />
+            <WithPending text={model.intro || model.forWho} />
           </p>
         )}
       </div>
@@ -248,7 +254,7 @@ export function ModelEquipment({ model }: { model: Model }) {
           </div>
 
           <div>
-            <h3 className="label text-plata">Propio del {model.name}</h3>
+            <h3 className="label text-plata">{model.name}</h3>
             {model.equipment.length > 0 ? (
               <div className="mt-4 border-t-2 border-amarillo">
                 {model.equipment.map((group, i) => (
@@ -270,7 +276,7 @@ export function ModelEquipment({ model }: { model: Model }) {
               </div>
             ) : (
               <p className="mt-4 border-t-2 border-amarillo pt-5 text-[1.0625rem]">
-                Equipamiento propio del {model.name}: <Pending />
+                Equipamiento del {model.name}: <Pending />
               </p>
             )}
             {model.equipmentNote && (
@@ -358,14 +364,14 @@ export function ModelCta({ model }: { model: Model }) {
     <section className="bg-amarillo py-8 text-asfalto lg:py-12">
       <div className="wrap flex flex-col gap-7 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <p className="label text-asfalto/80">Siguiente paso</p>
-          <h2 className="display mt-3 text-[clamp(3.25rem,14vw,6.5rem)]">Armá tu {model.name}</h2>
+          <p className="label text-asfalto/80">{model.name}</p>
+          <h2 className="display mt-3 text-[clamp(3.25rem,14vw,6.5rem)]">Equipalo a tu gusto</h2>
           <p className="mt-4 max-w-lg text-[1.0625rem] text-asfalto/85">
-            Sumá opcionales, mirá el total y mandanos el presupuesto por WhatsApp.
+            Sumá opcionales y conocé el valor real de la unidad terminada.
           </p>
         </div>
         <Link href={`/configurador/${model.slug}`} className="btn btn-black shrink-0">
-          Configurar este modelo <ArrowIcon />
+          Equipalo a tu gusto <ArrowIcon />
         </Link>
       </div>
     </section>

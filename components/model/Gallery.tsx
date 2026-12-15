@@ -57,7 +57,7 @@ export function PhotoViewer({
       className={cx(
         "grid gap-2",
         valid.length === 2 ? "grid-cols-2" : "grid-cols-3",
-        header ? "mt-6 lg:mt-0 lg:w-[30rem] lg:shrink-0" : "",
+        header ? "mt-5 lg:mt-0 lg:w-[30rem] lg:shrink-0" : "",
       )}
     >
       {valid.map((g, i) => (
@@ -93,9 +93,11 @@ export function PhotoViewer({
         tabs
       )}
 
+      {/* En el celular el alto deja lugar para el encabezado del sitio, el
+          título y las pestañas: todo entra en la pantalla sin scrollear. */}
       <div
         className={cx(
-          "mt-6 flex items-center justify-center [--alto:72svh] lg:mt-7",
+          "mt-3 flex items-center justify-center [--alto:max(16rem,calc(100svh-17rem))] lg:mt-7",
           stageClassName,
         )}
       >

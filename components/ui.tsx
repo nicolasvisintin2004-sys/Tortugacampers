@@ -62,7 +62,10 @@ export function ExampleTag({
   );
 }
 
-/** "Desde USD 28.000", con la marca de ejemplo cuando corresponde. */
+/**
+ * "Desde USD 28.000", con la marca de ejemplo cuando corresponde. Un precio
+ * todavía sin definir (`toDefine`) se muestra como [A confirmar].
+ */
 export function PriceFrom({
   price,
   tone = "dark",
@@ -75,7 +78,7 @@ export function PriceFrom({
   return (
     <p className={cx("flex flex-wrap items-center gap-x-2.5 gap-y-1", className)}>
       <span className={cx("label", tone === "dark" ? "text-plata" : "text-acero")}>Desde</span>
-      {price ? (
+      {price && !price.toDefine ? (
         <>
           <span className="nums font-display text-[1.75rem] font-bold leading-none tracking-wide">
             {formatPrice(price.amount)}

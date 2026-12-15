@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { isConfigurable, type Model } from "@/content/site";
+import type { Model } from "@/content/site";
 import { cx } from "@/lib/format";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/icons";
@@ -48,10 +48,9 @@ export function NoPhoto({ model, className }: { model: Model; className?: string
   );
 }
 
-/** Tarjeta de modelo disponible: nombre, foto, para quién es, precio y dos acciones. */
+/** Tarjeta de modelo disponible: nombre, foto, descripción, precio y "Ver modelo". */
 export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
   const href = `/modelos/${model.slug}`;
-  const configurable = isConfigurable(model);
   // Todos los modelos con más de una foto la van pasando; el T-340 lleva una sola.
   const slides = model.stages
     ? []
@@ -82,24 +81,11 @@ export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
         </p>
         <PriceFrom price={model.price} className="mt-4" />
 
-        <div className="mt-auto grid grid-cols-2 gap-2.5 pt-6">
-          <Link href={href} className="btn btn-white">
+        {/* Un solo botón: la configuración y las consultas están en la página del modelo. */}
+        <div className="mt-auto pt-6">
+          <Link href={href} className="btn btn-white w-full">
             Ver modelo
           </Link>
-          {configurable ? (
-            <Link href={`/configurador/${model.slug}`} className="btn btn-yellow">
-              Configurar
-            </Link>
-          ) : (
-            <a
-              href={whatsappLink(model.stages ? messages.moreInfo(model.name) : messages.model(model.name))}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn-graphite !bg-pizarra"
-            >
-              <WhatsAppIcon size={18} /> Consultar
-            </a>
-          )}
         </div>
       </div>
     </article>
