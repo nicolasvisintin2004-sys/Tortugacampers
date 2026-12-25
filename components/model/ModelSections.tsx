@@ -13,6 +13,7 @@ import { ArrowIcon, CheckIcon, ChevronIcon, DownloadIcon, WhatsAppIcon } from "@
 import { StatusTag } from "@/components/ModelCard";
 import { Blueprint, Pending, PriceFrom, SectionHead, WithPending } from "@/components/ui";
 import Image from "next/image";
+import type { CSSProperties } from "react";
 
 const listWithY = (items: string[]) =>
   items.length <= 1
@@ -33,8 +34,13 @@ export function ModelHero({ model }: { model: Model }) {
               fill
               priority
               sizes="(min-width: 1024px) 42vw, 100vw"
-              className="object-cover"
-              style={{ objectPosition: model.hero.focus }}
+              className="object-cover [object-position:var(--foco-celu,var(--foco,center))] lg:[object-position:var(--foco,center)]"
+              style={
+                {
+                  "--foco": model.hero.focus,
+                  "--foco-celu": model.hero.focusMobile,
+                } as CSSProperties
+              }
             />
             <div
               aria-hidden
@@ -72,66 +78,34 @@ export function ModelHero({ model }: { model: Model }) {
         >
           {model.name}
         </h1>
-        {model.heroText !== false &&
-          (model.intro ? (
-            <>
-              <p className="mt-4 max-w-[34rem] text-xl font-medium leading-snug lg:text-2xl">
-                <WithPending text={model.forWho} />
-              </p>
-              <p className="mt-3 hidden max-w-[34rem] leading-relaxed text-white/75 lg:block">
-                <WithPending text={model.intro} />
-              </p>
-            </>
-          ) : (
-            // Sin bajada aparte: la descripción larga va como texto corrido.
-            <p className="mt-5 hidden max-w-[36rem] text-lg leading-relaxed text-white/85 lg:block">
+        {model.heroText !== false && (
+          <>
+            <p className="mt-5 max-w-[36rem] text-[1.0625rem] leading-relaxed text-white/85 lg:text-lg">
               <WithPending text={model.forWho} />
             </p>
-          ))}
-
-        <PriceFrom price={model.price} className="mt-6 lg:mt-7" />
-        {model.price?.note && (
-          <p className="mt-1.5 text-sm text-white/65">
-            <WithPending text={model.price.note} />
-          </p>
+            {model.intro && (
+              <p className="mt-3 max-w-[34rem] leading-relaxed text-white/75">
+                <WithPending text={model.intro} />
+              </p>
+            )}
+          </>
         )}
 
-        {/* Los modelos por opciones (T-340) no llevan botón acá. */}
-        {(isConfigurable(model) || !model.stages) && (
-        <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:gap-3">
-          {isConfigurable(model) ? (
-            <>
-              <Link href={`/configurador/${model.slug}`} className="btn btn-yellow">
-                Configurar este modelo <ArrowIcon />
-              </Link>
-              <a
-                href={whatsappLink(messages.model(model.name))}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn-graphite !bg-pizarra"
-              >
-                <WhatsAppIcon size={20} /> Consultar
-              </a>
-            </>
-          ) : (
+        <PriceFrom price={model.price} className="mt-6 lg:mt-7" />
+
+        {/* El llamado a configurar va al final de la página, después de la
+            galería, la ficha y el equipamiento. Acá queda solo la consulta. */}
+        {!model.stages && (
+          <div className="mt-6">
             <a
               href={whatsappLink(messages.model(model.name))}
               target="_blank"
               rel="noopener noreferrer"
-              className="btn btn-yellow"
+              className="btn btn-graphite !bg-pizarra"
             >
               <WhatsAppIcon size={20} /> Consultar
             </a>
-          )}
-        </div>
-        )}
-
-        {/* En el celular la bajada va después de los botones, para que el
-            llamado a configurar quede a la vista sin scrollear. */}
-        {model.heroText !== false && (
-          <p className="mt-7 leading-relaxed text-white/75 lg:hidden">
-            <WithPending text={model.intro || model.forWho} />
-          </p>
+          </div>
         )}
       </div>
     </section>
@@ -157,16 +131,6 @@ export function ModelSpecs({ model }: { model: Model }) {
       <div className="wrap lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
         <div>
           <SectionHead id="specs-titulo" eyebrow={model.name} title="Ficha técnica" />
-          {model.brochure && (
-            <a
-              href={model.brochure}
-              download
-              className="btn btn-white mt-6"
-            >
-              <DownloadIcon size={20} /> Descargar ficha
-              <span className="sr-only"> del {model.name} en PDF</span>
-            </a>
-          )}
         </div>
 
         <div className="mt-6 lg:mt-0">
@@ -222,6 +186,14 @@ export function ModelSpecs({ model }: { model: Model }) {
                 </li>
               ))}
             </ul>
+          )}
+
+          {/* Primero se lee la ficha; abajo, para quien la quiera guardar. */}
+          {model.brochure && (
+            <a href={model.brochure} download className="btn btn-white mt-7">
+              <DownloadIcon size={20} /> Descargar ficha técnica
+              <span className="sr-only"> del {model.name} en PDF</span>
+            </a>
           )}
         </div>
       </div>
@@ -381,38 +353,65 @@ export function ModelCta({ model }: { model: Model }) {
 /* ---------------- Página corta: modelos en desarrollo ---------------- */
 
 export function UpcomingModel({ model }: { model: Model }) {
+  const text = (
+    <>
+      <div className="flex items-center gap-3">
+        <StatusTag model={model} />
+        <Link href={getLine(model.line).href} className="label text-white/75 hover:text-amarillo">
+          {model.line}
+        </Link>
+      </div>
+      <h1 className="display mt-5 text-[clamp(4rem,19vw,11rem)] lg:text-[clamp(4.5rem,8vw,8.5rem)]">
+        {model.name}
+      </h1>
+      <p className="mt-4 font-display text-[2rem] font-bold uppercase tracking-wide text-amarillo">
+        En desarrollo
+      </p>
+      <p className="mt-3 max-w-md text-[1.0625rem] leading-relaxed text-white/75">
+        {model.teaser ? "Todavía no hay ficha técnica" : "Todavía no hay fotos ni ficha técnica"} para
+        mostrar. Dejanos un mensaje y te avisamos apenas salga.
+      </p>
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <a
+          href={whatsappLink(messages.notify(model.name))}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="btn btn-yellow"
+        >
+          <WhatsAppIcon size={20} /> Avisame cuando salga
+        </a>
+        <Link href={getLine(model.line).href} className="btn btn-graphite !bg-pizarra">
+          Ver la {model.line}
+        </Link>
+      </div>
+    </>
+  );
+
+  // Con render: el dibujo va entero en un recuadro blanco, al lado del texto.
+  if (model.teaser) {
+    return (
+      <section className="bg-grafito py-8 text-white lg:py-12">
+        <div className="wrap grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,30rem)] lg:items-center lg:gap-12">
+          <div className="chamfer-lg relative aspect-[4/5] max-h-[60svh] w-full overflow-hidden bg-white lg:order-2 lg:max-h-none">
+            <Image
+              src={model.teaser.src}
+              alt={model.teaser.alt}
+              fill
+              priority
+              sizes="(min-width: 1024px) 30rem, 100vw"
+              className="object-contain"
+            />
+          </div>
+          <div className="lg:order-1">{text}</div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section className="relative flex min-h-[30rem] flex-col justify-end overflow-hidden bg-grafito pb-10 pt-20 text-white lg:min-h-[34rem] lg:pb-14">
       <Blueprint className="pointer-events-none absolute left-1/2 top-[8%] w-[150%] max-w-none -translate-x-1/2 text-white/25 lg:top-[4%] lg:w-[58rem]" />
-      <div className="wrap relative">
-        <div className="flex items-center gap-3">
-          <StatusTag model={model} />
-          <Link href={getLine(model.line).href} className="label text-white/75 hover:text-amarillo">
-            {model.line}
-          </Link>
-        </div>
-        <h1 className="display mt-5 text-[clamp(4rem,19vw,11rem)]">{model.name}</h1>
-        <p className="mt-4 font-display text-[2rem] font-bold uppercase tracking-wide text-amarillo">
-          En desarrollo
-        </p>
-        <p className="mt-3 max-w-md text-[1.0625rem] leading-relaxed text-white/75">
-          Todavía no hay fotos ni ficha técnica para mostrar. Dejanos un mensaje y te avisamos
-          apenas salga.
-        </p>
-        <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-          <a
-            href={whatsappLink(messages.notify(model.name))}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn btn-yellow"
-          >
-            <WhatsAppIcon size={20} /> Avisame cuando salga
-          </a>
-          <Link href={getLine(model.line).href} className="btn btn-graphite !bg-pizarra">
-            Ver la {model.line}
-          </Link>
-        </div>
-      </div>
+      <div className="wrap relative">{text}</div>
     </section>
   );
 }

@@ -18,7 +18,7 @@
 /* ------------------------------------------------------------------ */
 
 export type Pending = null;
-import { driveGalleries, eventGalleries } from "@/content/photos";
+import { driveGalleries, eventGalleries, upcomingRenders } from "@/content/photos";
 
 export const A_CONFIRMAR = "[A confirmar]";
 
@@ -32,6 +32,8 @@ export type SiteImage = {
   kind: ImageKind;
   /** object-position para recortes (por defecto, centro). */
   focus?: string;
+  /** Encuadre distinto en el celular (por ahora solo en la portada del modelo). */
+  focusMobile?: string;
 };
 
 export type Price = {
@@ -101,10 +103,15 @@ export type Model = {
   hideEquipment?: true;
   /**
    * Fotos que van pasando en la tarjeta del modelo. Sin dato, la tarjeta usa
-   * las primeras fotos de exterior de la galería (salvo los modelos por
-   * opciones, como el T-340, que llevan una sola foto).
+   * las primeras fotos de exterior de la galería.
    */
   cardPhotos?: SiteImage[];
+  /** Texto de la tarjeta, cuando es distinto del de la portada del modelo. */
+  cardText?: string;
+  /** Encuadre de la foto en la lista de modelos del configurador. */
+  thumbFocus?: string;
+  /** Render de un modelo en desarrollo (Discover CS y CS Raptor). */
+  teaser?: SiteImage;
   /** Folleto del modelo en PDF, dentro de /public. Sin dato, no aparece el botón. */
   brochure?: string;
 };
@@ -431,6 +438,14 @@ export const specLabels: Record<SpecKey, string> = {
   energia: "Energía",
 };
 
+/** Carrocería del Discover DC, que también usan el T-350 y el T-380. */
+const discoverBody = [
+  "Carrocería fabricada íntegramente en panel sándwich (PRFV + PUR + PRFV)",
+  "Material importado de alto impacto, con propiedades acústicas, térmicas e ignífugas",
+  "Terminaciones exteriores en ángulo L de PRFV y punteras reforzadas",
+  "Carpintería premium",
+];
+
 /**
  * Equipamiento del T-350 y el T-380 (mensaje de Martín, diciembre 2026).
  * Entre los dos cambian la cama secundaria y la batería.
@@ -443,6 +458,11 @@ function lineaTortugaEquipment({
   battery: string;
 }): Model["equipment"] {
   return [
+    // Igual que en el Discover DC (pedido de Martín, 22/12/2026).
+    {
+      title: "Carrocería",
+      items: discoverBody,
+    },
     {
       title: "Cocina",
       items: [
@@ -514,9 +534,12 @@ export const models: Model[] = [
     intro: "",
     heroText: false,
     price: { amount: 14980, status: "publicado" },
-    // Va una sola foto: el render del T-340 que tiene que confirmar Martín.
-    hero: null,
-    gallery: [],
+    // Fotos: carpeta "T·340" que mandó Martín el 22/12/2026. La primera es el render.
+    // En el celular la portada se ve apaisada: se sube el encuadre para que el
+    // texto del render ("Kit básico de fábrica") no quede debajo del nombre.
+    hero: { ...driveGalleries["t-340"][0], focusMobile: "center 30%" },
+    cardPhotos: driveGalleries["t-340"],
+    gallery: driveGalleries["t-340"],
     dryWeightKg: 330,
     specs: {
       peso: "330 kg",
@@ -576,6 +599,8 @@ export const models: Model[] = [
     // Precio a definir por Martín: el configurador usa este valor como ejemplo.
     price: { amount: 28000, status: "ejemplo", toDefine: true },
     hero: images.t350.exterior,
+    // En la lista del configurador la foto se ve apaisada: se baja para mostrar menos cielo.
+    thumbFocus: "center 85%",
     cardPhotos: [3, 15, 2, 16, 1].map((n) => driveGalleries["t-350"][n - 1]),
     gallery: driveGalleries["t-350"],
     dryWeightKg: 650,
@@ -624,7 +649,12 @@ export const models: Model[] = [
     intro: "",
     // Precio a definir por Martín: el configurador usa este valor como ejemplo.
     price: { amount: 30000, status: "ejemplo", toDefine: true },
-    hero: { ...driveGalleries["t-380"][0], alt: "T-380 sobre una Toyota Hilux blanca, en la nieve." },
+    // Encuadre más abajo: se ve más el camper y menos cielo (pedido de Martín).
+    hero: {
+      ...driveGalleries["t-380"][0],
+      alt: "T-380 sobre una Toyota Hilux blanca, en la nieve.",
+      focus: "center 68%",
+    },
     cardPhotos: [1, 3, 4, 5, 7].map((n) => driveGalleries["t-380"][n - 1]),
     gallery: driveGalleries["t-380"],
     dryWeightKg: 680,
@@ -658,10 +688,12 @@ export const models: Model[] = [
     line: "Línea Discover",
     status: "lanzamiento",
     statusLabel: "Lanzamiento",
+    // Textos de la tarjeta y de la portada: mensaje de Martín del 22/12/2026.
     forWho:
-      "Para pick ups doble cabina: va sobre un tray de carga que duplica el volumen de una caja convencional.",
-    intro:
-      "DC por doble cabina. Un camper técnico de la línea Discover que se acerca a los espacios de un motorhome: cuatro plazas, baño con ducha, 420 W de energía solar y batería de litio.",
+      "DC, por sus siglas para doble cabina, va alojado sobre un tray de carga que duplica el espacio interno y la distribución del equipamiento de un camper convencional.",
+    cardText:
+      "La célula va alojada sobre un tray de carga, también conocido como plataforma australiana, que reemplaza la caja original duplicando el espacio de carga, tanto con la célula camper colocada como sin ella.",
+    intro: "",
     price: {
       amount: 35900,
       status: "publicado",
@@ -689,12 +721,7 @@ export const models: Model[] = [
     equipment: [
       {
         title: "Carrocería",
-        items: [
-          "Carrocería fabricada íntegramente en panel sándwich (PRFV + PUR + PRFV)",
-          "Material importado de alto impacto, con propiedades acústicas, térmicas e ignífugas",
-          "Terminaciones exteriores en ángulo L de PRFV y punteras reforzadas",
-          "Carpintería premium",
-        ],
+        items: discoverBody,
       },
       {
         title: "Cocina",
@@ -707,12 +734,16 @@ export const models: Model[] = [
       },
       {
         title: "Baño y agua",
+        // Baño, Descanso y Exterior: correcciones de Martín del 22/12/2026.
         items: [
           "Receptáculo con ducha interior",
+          "Cortina plegable en el receptáculo de ducha",
           "Inodoro portátil",
           "Calefón de 6 litros sin llama piloto",
-          "Bomba de agua de 4,5 L/min",
+          "Bomba de agua de 5 L/min",
+          "Claraboya con extractor y luces LED",
           "Tanque de aguas blancas de 90 L y de aguas grises de 90 L",
+          "Espejo y accesorios de baño",
         ],
       },
       {
@@ -720,8 +751,8 @@ export const models: Model[] = [
         items: [
           "Cama principal de 1,40 × 1,95 m y secundaria de 1,00 × 1,95 m",
           "Colchones y asientos de alta densidad tapizados en pana lavable",
-          "Ventanas S4 de doble acrílico con mosquitero y blackout en el marco",
-          "Claraboya LED con extractor, ventilador y mosquitero",
+          "Piso de PVC de alto tránsito",
+          "Amplias alacenas y lugar de guardado",
           "Iluminación interior LED",
         ],
       },
@@ -739,7 +770,13 @@ export const models: Model[] = [
       },
       {
         title: "Exterior",
-        items: ["4 patas elevables", "2 reflectores exteriores LED"],
+        items: [
+          "Puerta importada con mosquitero",
+          "Pintura exterior tipo Raptor",
+          "Ventanas elevables con vidrio templado, mosquitero y blackout",
+          "2 reflectores exteriores LED",
+          "4 patas elevables",
+        ],
       },
     ],
     cabins: ["doble"],
@@ -758,6 +795,7 @@ export const models: Model[] = [
   {
     slug: "discover-cs",
     name: "Discover CS",
+    teaser: upcomingRenders["discover-cs"],
     line: "Línea Discover",
     status: "proximamente",
     statusLabel: "Próximamente",
@@ -784,6 +822,7 @@ export const models: Model[] = [
   {
     slug: "discover-cs-raptor",
     name: "Discover CS Raptor",
+    teaser: upcomingRenders["discover-cs-raptor"],
     line: "Línea Discover",
     status: "proximamente",
     statusLabel: "Próximamente",
@@ -862,6 +901,19 @@ export const commonEquipment: string[] = [
   "Instalación solar Victron Energy con 5 años de garantía",
   "Monitoreo de carga a distancia vía Bluetooth",
   "Herrajes de cierre suave, cerraduras push lock, cantos ABS de 2 mm y terminaciones premium",
+];
+
+/**
+ * Fotos de la portada del inicio. PROVISORIAS: Martín va a mandar una carpeta
+ * con las que quiere que se vean apenas se abre la página.
+ */
+export const heroPhotos: SiteImage[] = [
+  driveGalleries["discover-dc"][0],
+  driveGalleries["t-350"][3],
+  driveGalleries["discover-dc"][4],
+  driveGalleries["t-380"][1],
+  driveGalleries["t-350"][6],
+  driveGalleries["discover-dc"][1],
 ];
 
 export const trustStrip: string[] = [
@@ -1088,10 +1140,6 @@ export const optionsFor = (slug: string) =>
   options.filter((o) => !o.onlyFor || o.onlyFor.includes(slug));
 
 /** Los 3 opcionales del configurador simplificado del home. */
-export const homeConfigurator = {
-  optionIds: ["toldo", "bateria-litio", "calefactor"],
-};
-
 export const provinces = [
   "Buenos Aires",
   "Ciudad Autónoma de Buenos Aires",
@@ -1267,8 +1315,11 @@ export const modelLines: { name: string; models: Model[] }[] = models.reduce<
 export const lines: {
   name: string;
   href: string;
-  /** Bajada de la página de la línea. Sin bajada, la página empieza con los modelos. */
-  intro?: string;
+  /**
+   * Bajada de la página de la línea, un párrafo por elemento. Lo que va entre
+   * [[ ]] se resalta en amarillo. Sin bajada, la página empieza con los modelos.
+   */
+  intro?: string[];
 }[] = [
   {
     name: "Línea Tortuga",
@@ -1277,10 +1328,16 @@ export const lines: {
   {
     name: "Línea Discover",
     href: "/linea-discover",
-    intro:
-      "Campers técnicos que se acercan a los espacios de un motorhome. El Discover DC es para doble cabina y va sobre el tray de carga; el CS y el CS Raptor están en desarrollo.",
+    // Texto de Martín (22/12/2026).
+    intro: [
+      "Pensada para quienes buscan equilibrio entre [[DIS]]eño, [[CO]]nfort y [[VER]]satilidad: las tres primeras letras de cada palabra describen perfectamente el concepto de esta línea, [[DISCOVER]]. Dentro de este concepto encontrarán tres versiones con características técnicas especiales para cada usuario.",
+      "Discover DC (por sus siglas, para doble cabina), Discover CS (para cabina simple) y Discover CS Raptor (con paso directo a cabina). Tres versiones diferentes que tienen el mismo concepto: la distribución de peso equilibrada y el centro de gravedad perfectamente ubicado.",
+    ],
   },
 ];
+
+/** Texto sin las marcas de resaltado [[ ]]. */
+export const plainText = (text: string) => text.replace(/\[\[(.+?)\]\]/g, "$1");
 
 export const getLine = (name: string) => lines.find((l) => l.name === name)!;
 

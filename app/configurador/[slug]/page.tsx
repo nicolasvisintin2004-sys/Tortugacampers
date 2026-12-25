@@ -48,7 +48,10 @@ export default async function ConfiguratorPage({ params }: Props) {
   if (!model || !isConfigurable(model)) notFound();
 
   return (
-    <div data-negro className="contents">
+    // Tiene que ser una caja de verdad (no `contents`): Next mira la primera
+    // caja de la página para saber si sube al principio al navegar. Con
+    // `contents` mide 0 y la página nueva quedaba abierta abajo de todo.
+    <div data-negro>
       <Suspense fallback={<div className="min-h-screen bg-amarillo" />}>
         <Configurator model={model} />
       </Suspense>

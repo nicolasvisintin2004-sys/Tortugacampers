@@ -60,7 +60,8 @@ export const driveGalleries: Record<string, SiteImage[]> = {
   "t-350": [
     f("t350/exterior/01.jpg", "T-350, exterior: foto 1 de 19.", 1200, 1600, "exterior"),
     f("t350/exterior/02.jpg", "T-350, exterior: foto 2 de 19.", 1204, 1600, "exterior"),
-    f("t350/exterior/03.jpg", "T-350, exterior: foto 3 de 19.", 1024, 1366, "exterior"),
+    // Reemplazada el 22/12/2026 por la versión sin el logo de Meta.
+    f("t350/exterior/03.jpg", "T-350, exterior: foto 3 de 19.", 1080, 1350, "exterior"),
     f("t350/exterior/04.jpg", "T-350, exterior: foto 4 de 19.", 1600, 900, "exterior"),
     f("t350/exterior/05.jpg", "T-350, exterior: foto 5 de 19.", 1600, 1067, "exterior"),
     f("t350/exterior/06.jpg", "T-350, exterior: foto 6 de 19.", 1600, 1067, "exterior"),
@@ -158,6 +159,30 @@ export const driveGalleries: Record<string, SiteImage[]> = {
     f("t380/detalle/10.jpg", "T-380, detalle: foto 10 de 11.", 1067, 1600, "detalle"),
     f("t380/detalle/11.jpg", "T-380, detalle: foto 11 de 11.", 1067, 1600, "detalle"),
   ],
+  // Carpeta "T·340" de "NUEVA CARPETA PARA NICO" (22/12/2026), en el orden
+  // que numeró Martín. La "VERDE" vino sin número: va después del camel.
+  "t-340": [
+    f("t340/exterior/01.jpg", "Render del T-340, kit básico de fábrica, sobre una pick up.", 1080, 1350, "exterior"),
+    f("t340/exterior/02.jpg", "T-340 blanco con ventanas, en el taller.", 1080, 1350, "exterior"),
+    f("t340/exterior/03.jpg", "T-340 pintado de azul, en el taller.", 1080, 1350, "exterior"),
+    f("t340/exterior/04.jpg", "T-340 color camel, en el taller.", 816, 1203, "exterior"),
+    f("t340/exterior/05.jpg", "T-340 verde, en el taller.", 1080, 1350, "exterior"),
+    f("t340/exterior/06.jpg", "T-340 visto desde un lateral trasero.", 1080, 1350, "exterior"),
+    f("t340/exterior/07.jpg", "Puerta trasera del T-340.", 1080, 1350, "exterior"),
+    f("t340/interior/01.jpg", "Interior del T-340 semiarmado.", 843, 1350, "interior"),
+  ],
+};
+
+/** Renders de los modelos que vienen (carpeta "NUEVA CARPETA PARA NICO"). */
+export const upcomingRenders: Record<string, SiteImage> = {
+  "discover-cs": f("proximamente/discover-cs.jpg", "Render del Discover CS sobre una pick up cabina simple.", 1080, 1350, "exterior"),
+  "discover-cs-raptor": f(
+    "proximamente/discover-cs-raptor.jpg",
+    "Render del Discover CS Raptor, verde, sobre una Ford Raptor.",
+    1080,
+    1350,
+    "exterior",
+  ),
 };
 
 /** Fotos de la carpeta EVENTOS del Drive, una galería por evento. */

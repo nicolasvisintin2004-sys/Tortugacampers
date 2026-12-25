@@ -15,9 +15,12 @@ export function Advantages() {
           id="ventajas-titulo"
           title={
             <>
-              5 ventajas de elegir
-              <br />
-              un Tortuga Campers
+              {/* Corte pedido por Martín: "Tortuga Campers" en el segundo renglón.
+                  En el celular la letra baja un poco para que el primero entre entero. */}
+              <span className="block whitespace-nowrap text-[clamp(2.25rem,10.6vw,6rem)]">
+                5 ventajas de elegir un
+              </span>
+              <span className="block text-[clamp(2.25rem,10.6vw,6rem)]">Tortuga Campers</span>
             </>
           }
         />

@@ -6,14 +6,15 @@ import type { SiteImage } from "@/content/site";
 import { cx } from "@/lib/format";
 
 /**
- * Fotos que van pasando solas, de a una y despacio (tarjeta del T-350).
+ * Fotos que van pasando solas, de a una (tarjetas de los modelos).
  * Con "reducir movimiento" activado queda fija en la primera.
  */
 export function CardSlideshow({
   images,
   sizes,
   className,
-  interval = 4500,
+  // Un poco más rápido que antes (4,5 s), a pedido de Martín.
+  interval = 3500,
 }: {
   images: SiteImage[];
   sizes: string;

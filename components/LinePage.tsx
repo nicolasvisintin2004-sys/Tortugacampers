@@ -5,6 +5,18 @@ import { ModelCard, UpcomingCard } from "@/components/ModelCard";
 import { Reveal } from "@/components/motion";
 import { PageHead } from "@/components/ui";
 
+/** Lo que va entre [[ ]] en la bajada se resalta en amarillo. */
+const highlight = (text: string) =>
+  text.split(/\[\[(.+?)\]\]/).map((part, i) =>
+    i % 2 ? (
+      <strong key={i} className="font-semibold text-amarillo">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+
 /** Página de una línea: sus modelos y lo que viene. */
 export function LinePage({ name }: { name: string }) {
   const line = getLine(name);
@@ -16,7 +28,15 @@ export function LinePage({ name }: { name: string }) {
 
   return (
     <>
-      <PageHead title={line.name}>{line.intro && <p>{line.intro}</p>}</PageHead>
+      <PageHead title={line.name}>
+        {line.intro && (
+          <div className="space-y-3">
+            {line.intro.map((paragraph) => (
+              <p key={paragraph}>{highlight(paragraph)}</p>
+            ))}
+          </div>
+        )}
+      </PageHead>
 
       <section aria-label={`Modelos de la ${line.name}`} className="bg-plomo pb-10 pt-7 text-white lg:pb-12 lg:pt-9">
         <div className="wrap">
@@ -29,13 +49,19 @@ export function LinePage({ name }: { name: string }) {
               </li>
             ))}
             {upcoming.length > 0 && (
-              <li className="flex flex-col gap-4">
+              // Los que vienen, uno al lado del otro: así la columna no estira
+              // la tarjeta del modelo disponible.
+              <li className="md:col-span-2 lg:col-span-2">
                 <p className="label text-plata">Lo que viene</p>
-                {upcoming.map((model) => (
-                  <Reveal key={model.slug}>
-                    <UpcomingCard model={model} />
-                  </Reveal>
-                ))}
+                <ul className="mt-4 grid gap-4 sm:grid-cols-2 lg:gap-8">
+                  {upcoming.map((model, i) => (
+                    <li key={model.slug}>
+                      <Reveal delay={(available.length + i) * 0.08}>
+                        <UpcomingCard model={model} />
+                      </Reveal>
+                    </li>
+                  ))}
+                </ul>
               </li>
             )}
           </ul>

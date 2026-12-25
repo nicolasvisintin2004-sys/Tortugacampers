@@ -71,7 +71,9 @@ export function Configurator({ model }: { model: Model }) {
 
   const headingRef = useRef<HTMLHeadingElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
-  const firstRender = useRef(true);
+  // Paso anterior: la vista solo se mueve cuando el paso cambia de verdad
+  // (no al abrir la página, aunque React corra el efecto dos veces).
+  const lastStep = useRef(state.step);
 
   const write = (next: ConfigState, mode: "push" | "replace" = "replace") => {
     const qs = serializeState(next);
@@ -88,10 +90,8 @@ export function Configurator({ model }: { model: Model }) {
 
   // Al cambiar de paso: llevar el foco y la vista al título del paso.
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastStep.current === state.step) return;
+    lastStep.current = state.step;
     headingRef.current?.focus({ preventScroll: true });
     const top = headingRef.current?.getBoundingClientRect().top ?? 0;
     window.scrollTo({ top: window.scrollY + top - 96 });
@@ -371,7 +371,7 @@ export function Configurator({ model }: { model: Model }) {
                         <span className="min-w-0">
                           <span className="display block text-[2.25rem] lg:text-[2.75rem]">{mod.name}</span>
                           <span className="mt-1 block text-sm leading-snug text-asfalto/75">
-                            <WithPending text={mod.forWho} />
+                            <WithPending text={mod.cardText ?? mod.forWho} />
                           </span>
                           <span className="nums mt-2 flex flex-wrap items-center gap-2 font-semibold">
                             {mod.price ? `Desde ${formatPrice(mod.price.amount)}` : <Pending />}

@@ -4,6 +4,7 @@ import { cx } from "@/lib/format";
 import { messages, whatsappLink } from "@/lib/whatsapp";
 import { WhatsAppIcon } from "@/components/icons";
 import { CardSlideshow } from "@/components/CardSlideshow";
+import Image from "next/image";
 import { Blueprint, Pending, Photo, PriceFrom, WithPending } from "@/components/ui";
 
 export function StatusTag({ model, className }: { model: Model; className?: string }) {
@@ -51,10 +52,8 @@ export function NoPhoto({ model, className }: { model: Model; className?: string
 /** Tarjeta de modelo disponible: nombre, foto, descripción, precio y "Ver modelo". */
 export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
   const href = `/modelos/${model.slug}`;
-  // Todos los modelos con más de una foto la van pasando; el T-340 lleva una sola.
-  const slides = model.stages
-    ? []
-    : (model.cardPhotos ?? model.gallery.filter((img) => img.kind === "exterior").slice(0, 5));
+  // Todos los modelos con más de una foto las van pasando.
+  const slides = model.cardPhotos ?? model.gallery.filter((img) => img.kind === "exterior").slice(0, 5);
   return (
     <article className="flex h-full flex-col">
       {/* El nombre va arriba de la foto. */}
@@ -77,7 +76,7 @@ export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
 
       <div className="flex flex-1 flex-col pt-5">
         <p className="text-[1.0625rem] leading-snug text-white/75">
-          <WithPending text={model.forWho} />
+          <WithPending text={model.cardText ?? model.forWho} />
         </p>
         <PriceFrom price={model.price} className="mt-4" />
 
@@ -96,10 +95,23 @@ export function ModelCard({ model, sizes }: { model: Model; sizes: string }) {
 export function UpcomingCard({ model }: { model: Model }) {
   return (
     <article className="chamfer-lg relative overflow-hidden bg-pizarra p-5 text-white lg:p-7">
-      <Blueprint className="pointer-events-none absolute -right-10 -top-2 w-64 text-white/20 lg:w-80" />
+      {model.teaser ? (
+        // Render con fondo blanco: va en un recuadro claro, entero.
+        <div className="relative -mx-5 -mt-5 mb-5 aspect-[4/3] overflow-hidden bg-white lg:-mx-7 lg:-mt-7 lg:mb-6">
+          <Image
+            src={model.teaser.src}
+            alt={model.teaser.alt}
+            fill
+            sizes="(min-width: 1024px) 31vw, (min-width: 768px) 48vw, 100vw"
+            className="object-contain"
+          />
+        </div>
+      ) : (
+        <Blueprint className="pointer-events-none absolute -right-10 -top-2 w-64 text-white/20 lg:w-80" />
+      )}
       <div className="relative">
         <StatusTag model={model} />
-        <h3 className="display mt-12 text-[2.75rem] lg:mt-16 lg:text-[3.5rem]">
+        <h3 className={`display text-[2.75rem] lg:text-[3.5rem] ${model.teaser ? "mt-4" : "mt-12 lg:mt-16"}`}>
           <Link href={`/modelos/${model.slug}`} className="hover:text-amarillo">
             {model.name}
           </Link>

@@ -20,8 +20,7 @@ export function ConfiguratorBand() {
             Equipalo a tu gusto
           </h2>
           <p className="mt-5 max-w-xl text-[1.0625rem] leading-relaxed text-asfalto/85">
-            Elegí el modelo, sumale lo que quieras y mirá cómo cambia el número. Cuando te cierre,
-            nos mandás el presupuesto por WhatsApp.
+            Elegí el modelo y abrí el configurador completo para sumarle los opcionales.
           </p>
         </div>
         <Reveal className="mt-6 lg:mt-7">

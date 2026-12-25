@@ -27,6 +27,7 @@ export function PhotoViewer({
   header,
   stageClassName = "lg:h-[min(72svh,42rem)] lg:[--alto:min(72svh,42rem)]",
   sizes = "(min-width: 1024px) 70vw, 100vw",
+  startIndex = 0,
 }: {
   groups: PhotoGroup[];
   /** Para leer en voz alta: "Exterior del T-350". */
@@ -36,10 +37,12 @@ export function PhotoViewer({
   header?: ReactNode;
   stageClassName?: string;
   sizes?: string;
+  /** Foto con la que abre (la tira de la portada abre en la que se tocó). */
+  startIndex?: number;
 }) {
   const valid = groups.filter((g) => g.images.length > 0);
   const [group, setGroup] = useState(0);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(startIndex);
   const touchX = useRef<number | null>(null);
 
   const items = valid[group]?.images ?? [];

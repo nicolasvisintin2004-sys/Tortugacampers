@@ -44,7 +44,7 @@ export default function ConfiguratorIndex() {
                       fill
                       sizes="(min-width: 1024px) 30vw, 6rem"
                       className="object-cover"
-                      style={{ objectPosition: model.hero.focus }}
+                      style={{ objectPosition: model.thumbFocus ?? model.hero.focus }}
                     />
                   ) : (
                     <Blueprint className="absolute left-1/2 top-1/2 w-[150%] max-w-none -translate-x-1/2 -translate-y-1/2 text-white/40 lg:w-[90%]" />
@@ -53,7 +53,7 @@ export default function ConfiguratorIndex() {
                 <span className="min-w-0 lg:block lg:p-6">
                   <span className="display block text-[2.25rem] lg:text-[3.25rem]">{model.name}</span>
                   <span className="mt-1 block text-sm leading-snug text-asfalto/75 lg:mt-2 lg:text-base">
-                    <WithPending text={model.forWho} />
+                    <WithPending text={model.cardText ?? model.forWho} />
                   </span>
                   <span className="nums mt-2 flex flex-wrap items-center gap-2 font-semibold lg:mt-4">
                     {model.price ? `Desde ${formatPrice(model.price.amount)}` : <Pending />}

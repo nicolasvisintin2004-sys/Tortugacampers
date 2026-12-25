@@ -57,5 +57,8 @@ await mkdir(out, { recursive: true });
 await og("home", "discover-dc/hero.jpg", "top");
 await og("discover-dc", "discover-dc/exterior.jpg", "center");
 await og("t-350", "t-350/exterior.jpg", "bottom");
+// Fotos del Drive de Tortuga (carpeta public/images/fotos).
+await og("t-340", "../fotos/t340/exterior/01.jpg", "centre");
+await og("t-380", "../fotos/t380/exterior/01.jpg", "bottom");
 await icon("icon.png", 512);
 await icon("apple-icon.png", 180);

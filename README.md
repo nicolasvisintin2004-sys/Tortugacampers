@@ -29,17 +29,18 @@ Todo vive en un solo archivo tipado: [`content/site.ts`](content/site.ts).
 - **Opcionales del configurador:** `options`. La lista sale de la propuesta del Discover DC; los precios son de ejemplo salvo los marcados `priceStatus: "publicado"` (el tray). Los del mismo `group` se excluyen entre sí. Con todos los precios reales, pasar `examplePricing` a `false`.
 - **Menú:** `nav`. **Líneas:** `lines` (texto e imagen de cada una).
 - **T-340 por etapas:** `stages` dentro del modelo. Con `text: null` cada etapa se muestra como `[A confirmar]`.
-- **Recorrido de cada modelo:** `tours`. Cada parada es una foto con puntos; `x` e `y` son el porcentaje de la foto donde va el punto (0,0 = arriba a la izquierda). Para sumar un punto alcanza con agregar una línea `{ x, y, label, text }`. Un modelo sin entrada en `tours` no muestra el recorrido.
+- **Galería de cada modelo:** `gallery`, con las fotos del Drive de Tortuga que están en `content/photos.ts` (Exterior, Interior y Detalles). `cardPhotos` son las que van pasando en la tarjeta.
+- **Portada del inicio:** `heroPhotos` (tira de fotos debajo del título). Hoy son fotos de muestra hasta que Martín mande las suyas.
 - **Personalizados:** `custom` (los proyectos hechos se cargan en `custom.projects`).
 - **Exposiciones y reseñas:** `onTheRoad` (expos y fotos) y `deliveries` (reseñas; nunca cargar una que no sea real).
 - **FAQ y "Cómo trabajamos":** al final del mismo archivo.
-- **Configurador:** solo aparecen los modelos disponibles con precio base (`configurableModels`). El T-340 no tiene configurador hasta que tenga precio.
+- **Configurador:** solo aparecen los modelos disponibles con precio base (`configurableModels`). El T-340 se vende por opciones (`stages`) y no entra. Un precio con `toDefine: true` se muestra como `[A confirmar]` y el configurador lo usa como ejemplo.
 
 Las páginas `/modelos/[slug]` y `/configurador/[slug]` se generan desde ese archivo con `generateStaticParams`.
 
-## Fotos y video
+## Fotos
 
-Están en `public/images/ig/` (fotos y cuadros de los reels del Instagram de Tortuga) y `public/video/`. Al cambiar la foto principal de un modelo, regenerar las imágenes Open Graph y los íconos:
+Están en `public/images/ig/` (fotos y cuadros de los reels del Instagram de Tortuga) y `public/images/fotos/` (las del Drive). Al cambiar la foto principal de un modelo, regenerar las imágenes Open Graph y los íconos:
 
 ```bash
 node scripts/build-og.mjs
