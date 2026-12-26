@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { SiteImage } from "@/content/site";
 import { ArrowIcon, CloseIcon } from "@/components/icons";
 import { PhotoViewer } from "@/components/model/Gallery";
@@ -9,11 +9,28 @@ import { PhotoViewer } from "@/components/model/Gallery";
 /**
  * Tira de fotos de la portada (versión "tira"): fotos apaisadas una al lado
  * de la otra, con la última cortada contra el borde para que se note que
- * sigue. Se pasan deslizando o con las flechas, y al tocar una se abre grande.
+ * sigue. Se pasan deslizando o con las flechas (en la compu, a media altura,
+ * una en cada punta de la tira), y al tocar una se abre grande.
  */
 export function HeroStrip({ images }: { images: SiteImage[] }) {
   const list = useRef<HTMLUListElement>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // Para apagar la flecha que no tiene adónde ir (al principio y al final).
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  const update = useCallback(() => {
+    const el = list.current;
+    if (!el) return;
+    setAtStart(el.scrollLeft <= 4);
+    setAtEnd(el.scrollLeft + el.clientWidth >= el.scrollWidth - 4);
+  }, []);
+
+  useEffect(() => {
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, [update]);
 
   const move = (dir: 1 | -1) => {
     const el = list.current;
@@ -23,11 +40,12 @@ export function HeroStrip({ images }: { images: SiteImage[] }) {
   };
 
   return (
-    <div className="relative mt-6 lg:mt-8">
+    <div className="relative mt-6 [--borde:max(2.5rem,calc((100vw-82.5rem)/2+2.5rem))] lg:mt-8">
       <ul
         ref={list}
+        onScroll={update}
         aria-label="Fotos de nuestros campers. Deslizá para verlas."
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-pl-5 pl-5 [scrollbar-width:none] lg:gap-4 lg:scroll-pl-[max(2.5rem,calc((100vw-82.5rem)/2+2.5rem))] lg:pl-[max(2.5rem,calc((100vw-82.5rem)/2+2.5rem))] [&::-webkit-scrollbar]:hidden"
+        className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-pl-5 pl-5 [scrollbar-width:none] lg:gap-4 lg:scroll-pl-[var(--borde)] lg:pl-[var(--borde)] [&::-webkit-scrollbar]:hidden"
       >
         {images.map((image, i) => (
           <li key={image.src} className="w-[78%] shrink-0 snap-start sm:w-[45%] lg:w-[min(27vw,30rem)]">
@@ -55,29 +73,34 @@ export function HeroStrip({ images }: { images: SiteImage[] }) {
         <li aria-hidden className="w-2 shrink-0 lg:w-6" />
       </ul>
 
-      <div className="wrap mt-3 hidden justify-end gap-2 lg:flex">
-        <button
-          type="button"
-          onClick={() => move(-1)}
-          className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/30 text-white transition-colors hover:border-amarillo hover:text-amarillo"
-        >
-          <ArrowIcon className="rotate-180" size={20} />
-          <span className="sr-only">Fotos anteriores</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => move(1)}
-          className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white/30 text-white transition-colors hover:border-amarillo hover:text-amarillo"
-        >
-          <ArrowIcon size={20} />
-          <span className="sr-only">Fotos siguientes</span>
-        </button>
-      </div>
+      {/* Flechas a media altura de las fotos: una sobre el borde izquierdo de
+          la tira y la otra, igual, sobre el derecho. */}
+      <button
+        type="button"
+        onClick={() => move(-1)}
+        disabled={atStart}
+        className={`${arrow} left-[var(--borde)] -translate-x-1/2`}
+      >
+        <ArrowIcon className="rotate-180" size={20} />
+        <span className="sr-only">Fotos anteriores</span>
+      </button>
+      <button
+        type="button"
+        onClick={() => move(1)}
+        disabled={atEnd}
+        className={`${arrow} right-[var(--borde)] translate-x-1/2`}
+      >
+        <ArrowIcon size={20} />
+        <span className="sr-only">Fotos siguientes</span>
+      </button>
 
       {open !== null && <Lightbox images={images} start={open} onClose={() => setOpen(null)} />}
     </div>
   );
 }
+
+const arrow =
+  "absolute top-1/2 z-10 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-asfalto/85 text-white shadow-lg ring-1 ring-white/25 transition hover:bg-amarillo hover:text-asfalto disabled:pointer-events-none disabled:opacity-40 lg:flex";
 
 /** Las fotos en grande, encima de la página, para irlas pasando de a una. */
 function Lightbox({
